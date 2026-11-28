@@ -39,5 +39,5 @@
 ## Kundenverwaltung & Fahrzeugdatenanfragen
 - [x] Server: Kunden, Anfragen, Token-Links (nur Hash), öffentliche Erfassungs-API, Uploads, Versand über MAILER_DSN, Audit, Migration, Tests (Token-Isolation)
 - [x] Datenmodell Frontend: Kunden, Fahrzeug-Kundenzuordnung, E-Mail-Vorlage (Version 5)
-- [ ] Oberflächen: Seite Kunden, Seite Anfragen (Erstellen, Vorschau, Versand, Link, Prüfung/Übernahme), öffentliche Seite /erfassung/{token}
-- [ ] Nginx-Snippet /erfassung/ (kein Access-Log, noindex, no-referrer), Deployment-Doku MAILER_DSN, Frontend-Tests
+- [x] Oberflächen: Seite Kunden, Seite Anfragen (Erstellen, Vorschau, Versand, Link, Prüfung/Übernahme), öffentliche Seite /erfassung/{token}
+- [x] Nginx-Snippet /erfassung/ (kein Access-Log, noindex, no-referrer), Deployment-Doku MAILER_DSN, Frontend-Tests

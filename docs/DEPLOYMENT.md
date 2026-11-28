@@ -166,6 +166,30 @@ In `.env.local` eintragen und anschließend `php8.5 bin/console cache:clear` aus
 
 Ohne diese Werte antworten die Dienste mit „nicht konfiguriert“; simulierte Antworten gibt es nicht. In der App zusätzlich unter *Einstellungen → Integrationen* aktivieren.
 
+## 10a. Kunden-Datenanfragen und E-Mail
+
+Kunden öffnen `https://import.fux.business/erfassung/<schlüssel>` ohne Konto. Damit das sicher funktioniert:
+
+1. **Vhost-Snippet aktualisieren**: Der Block `location ^~ /erfassung/` (aus `nginx-vhost-snippet.conf`) schaltet das Access-Log für diese Adressen ab, denn der Schlüssel steht in der URL. Außerdem setzt er `noindex` und `no-referrer`. `smoke.sh` prüft das.
+2. **E-Mail-Versand (optional)** in `.env.local` eintragen:
+   ```
+   MAILER_DSN=smtp://BENUTZER:PASSWORT@smtp.ihr-anbieter.de:587
+   MAILER_FROM="ImportFUX <anfragen@import.fux.business>"
+   ```
+   Danach `php8.5 bin/console cache:clear` ausführen. Sonderzeichen im Passwort müssen URL-kodiert werden.
+   - Für die Absenderdomain müssen beim Mailanbieter SPF und DKIM eingerichtet sein, sonst landen Mails im Spam.
+   - Ohne diese Werte versendet die App nichts. Die Versandhistorie zeigt dann ehrlich „Nicht versendet – E-Mail nicht eingerichtet“, und Sie können den Link kopieren und selbst weitergeben.
+3. **PHP-Erweiterung `fileinfo`** wird für die Typprüfung von Uploads benötigt (`preflight.sh` prüft sie).
+4. **Upload-Grenze**: Standard sind 15 MB je Datei (`INTAKE_UPLOAD_MAX_BYTES`). Die Nginx-Grenze `client_max_body_size 60m` reicht dafür.
+
+So funktioniert ein Link:
+- In der Datenbank steht nur der SHA-256-Hash des Schlüssels.
+- „Neuer Link“ und jede Erinnerung erzeugen einen neuen Schlüssel; der vorherige wird ungültig.
+- Ein Link ist standardmäßig 14 Tage gültig (einstellbar von 1 bis 90 Tagen). Die Frist zählt ab Versand bzw. Erzeugung des Links.
+- Ein widerrufener Link funktioniert sofort nicht mehr. Nach dem vollständigen Absenden bleibt die Seite lesbar, aber schreibgeschützt.
+
+Kundeneingaben landen getrennt von der Fahrzeugakte. In *Datenanfragen → Anfrage* sehen Sie den Vergleich und übernehmen Feld für Feld selbst.
+
 ## 11. Fehlersuche
 
 | Symptom | Ursache / Lösung |
@@ -175,6 +199,7 @@ Ohne diese Werte antworten die Dienste mit „nicht konfiguriert“; simulierte 
 | API-Fehler kommen als HTML-Seite statt JSON | CloudPanels PHP-Block hat `fastcgi_intercept_errors on` **und** eine `error_page` → `error_page` für `/api/` entfernen |
 | `You have requested a non-existent parameter` | ältere Konfiguration mit `resolve:` – mit aktuellem Stand behoben (URL-kodierte Passwörter erlaubt) |
 | 403 „CSRF-Token“ | Seite neu laden; auch auf Proxy/CDN achten, der Cookies entfernt |
+| Kundenlink zeigt „ungültig“ | Ein neuerer Link oder eine Erinnerung hat ihn ersetzt, oder die Anfrage wurde widerrufen → neuen Link erzeugen |
 | Logs | `var/log/prod.log`, CloudPanel → Logs (Nginx/PHP-FPM) |
 
 ## 12. Was getestet wurde – und was nicht

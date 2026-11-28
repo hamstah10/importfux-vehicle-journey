@@ -44,7 +44,7 @@ describe("canonical compare", () => {
   it("does not resend settings that only differ in key order", () => {
     const d = seedData();
     const s = d.settings;
-    const reordered = { integration: s.integration, marketRegions: s.marketRegions, defaultTargetCountry: s.defaultTargetCountry, countries: s.countries, categories: s.categories };
+    const reordered = { intake: s.intake, integration: s.integration, marketRegions: s.marketRegions, defaultTargetCountry: s.defaultTargetCountry, countries: s.countries, categories: s.categories };
     startSync({ ...d, settings: reordered } as unknown as Record<string, unknown>); stopSync();
     expect(diff(d)).toEqual([]);
   });

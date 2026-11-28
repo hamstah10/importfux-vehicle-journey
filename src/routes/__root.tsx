@@ -4,11 +4,12 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -129,6 +130,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isPublic = useRouterState({ select: (r) => r.location.pathname.startsWith("/erfassung/") });
+  // The static self-host shell is prerendered once for "/"; deciding the layout only after mount keeps
+  // hydration identical on every path (customer page has no sidebar) and never flashes internal navigation.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="min-h-screen bg-background" />;
+  // customer intake page: no sidebar, no login, no internal data loaded
+  if (isPublic) return <QueryClientProvider client={queryClient}><Outlet /><Toaster richColors position="bottom-center" /></QueryClientProvider>;
 
   return (
     <QueryClientProvider client={queryClient}>

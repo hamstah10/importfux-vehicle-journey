@@ -7,3 +7,4 @@
 - Provider secrets only in server env (`.env.local`/real env); `.env` holds empty placeholders. Documents live outside the web root and are served only by `DocumentController`.
 - Backup import validates the whole file first and never overwrites existing IDs.
 - `DATABASE_URL` is read without `resolve:` in doctrine.yaml. Why: URL-encoded passwords contain `%`, which `resolve:` treats as parameters.
+- Intake entities (`src/Entity/Intake/`) are hand-written, not generated, and never exposed through `/api/records`; public `/api/public/` runs in a `security: false` firewall with its own token check, rate limits and privacy headers. Why: server-owned lifecycle state the client must not overwrite.

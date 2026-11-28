@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Bot, Globe, BookOpen, Car, Gauge, KanbanSquare, LayoutTemplate, NotebookPen, Settings, Wrench } from "lucide-react";
+import { Users, Send, Bot, Globe, BookOpen, Car, Gauge, KanbanSquare, LayoutTemplate, NotebookPen, Settings, Wrench } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useApp } from "@/lib/store";
 import { isApiMode } from "@/lib/mode";
@@ -10,6 +10,8 @@ const nav = [
   { title: "Dashboard", url: "/", icon: Gauge },
   { title: "Fahrzeuge", url: "/fahrzeuge", icon: Car },
   { title: "Aufgaben", url: "/aufgaben", icon: KanbanSquare },
+  { title: "Kunden", url: "/kunden", icon: Users },
+  { title: "Datenanfragen", url: "/anfragen", icon: Send },
   { title: "KI-Assistent", url: "/assistent", icon: Bot },
   { title: "Recherchecenter", url: "/recherche", icon: NotebookPen },
   { title: "Marktvergleich", url: "/maerkte", icon: Globe },

@@ -12,7 +12,7 @@ info "Ziel: $DOMAIN · Projektroot $PROJECT_ROOT · Daten $DATA_DIR"
 [ -n "$PHP_BIN" ] && [ -x "$PHP_BIN" ] || die "PHP nicht gefunden (PHP_BIN setzen, z. B. /usr/bin/php8.5)."
 PV="$(php_cli -r 'echo PHP_VERSION;')"
 version_ge "$PV" "$MIN_PHP" && ok "PHP $PV ($PHP_BIN)" || fail "PHP $PV < $MIN_PHP"
-for ext in ctype iconv intl mbstring pdo_mysql xml sodium json tokenizer; do
+for ext in ctype iconv intl mbstring pdo_mysql xml sodium json tokenizer fileinfo; do
   php_cli -m | grep -qix "$ext" || fail "PHP-Erweiterung fehlt: $ext"
 done
 php_cli -m | grep -qix "zend opcache" || warn "OPcache nicht aktiv im CLI (für FPM in CloudPanel prüfen)."

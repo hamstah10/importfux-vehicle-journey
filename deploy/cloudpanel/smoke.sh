@@ -13,6 +13,12 @@ check 403 "$(code -X PUT -H 'Content-Type: application/json' -d '{}' "$BASE/api/
 check 404 "$(code "$BASE/api/gibt-es-nicht")" "GET /api/gibt-es-nicht (Symfony, nicht SPA)"
 check 200 "$(code "$BASE/")" "GET / (SPA)"
 check 200 "$(code "$BASE/fahrzeuge")" "GET /fahrzeuge (SPA-Fallback)"
+check 404 "$(code -H 'X-Intake-Token: ungueltig-ungueltig-ungueltig-ungueltig-1234' "$BASE/api/public/intake")" "GET /api/public/intake mit ungültigem Link"
+check 403 "$(code -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/api/public/intake/submit-all")" "POST Kunden-API ohne Zugangsschlüssel"
+check 401 "$(code "$BASE/api/requests")" "GET /api/requests ohne Anmeldung"
+check 200 "$(code "$BASE/erfassung/smoke-test")" "GET /erfassung/… (SPA)"
+hdr=$(curl -skI "$BASE/erfassung/smoke-test" | tr -d '\r' | tr 'A-Z' 'a-z')
+if grep -q '^x-robots-tag: .*noindex' <<<"$hdr" && grep -q '^referrer-policy: no-referrer' <<<"$hdr"; then ok "/erfassung: noindex + no-referrer"; else warn "/erfassung: X-Robots-Tag/Referrer-Policy fehlen (Vhost-Snippet übernehmen)"; FAIL=1; fi
 BODY="$(curl -s --max-time 15 "$BASE/fahrzeuge")"; [[ "$BODY" == *'<html'* && "$BODY" != *'Symfony'* ]] && ok "SPA liefert index.html" || { warn "SPA-Fallback liefert kein index.html"; FAIL=1; }
 # Backend files live outside public/. Allowed answers: 403/404 or the SPA index.html – never the file itself.
 for f in .env .env.local composer.json composer.lock src/Kernel.php var/log/prod.log config/packages/security.yaml index.php.bak; do

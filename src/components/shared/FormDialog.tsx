@@ -27,6 +27,8 @@ export function FormDialog({ open, onOpenChange, title, fields, initial, onSubmi
     e.preventDefault();
     const errs: Record<string, string> = {};
     const out: Values = { ...vals };
+    // never hand back the record id from `initial` (an empty id of a new record would overwrite the caller's fresh uid)
+    if (!fields.some((f) => f.key === "id")) delete out["id"];
     for (const f of fields) {
       const v = vals[f.key];
       if (f.type === "number") {
