@@ -18,7 +18,8 @@
         "mileage": null,
         "notes": "",
         "createdAt": "2026-01-01T00:00:00.000Z",
-        "updatedAt": "2026-01-01T00:00:00.000Z"
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "customerId": ""
       },
       {
         "id": "v-mb-s560",
@@ -34,7 +35,8 @@
         "mileage": null,
         "notes": "",
         "createdAt": "2026-01-01T00:00:00.000Z",
-        "updatedAt": "2026-01-01T00:00:00.000Z"
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "customerId": ""
       },
       {
         "id": "v-mb-a35",
@@ -50,7 +52,8 @@
         "mileage": null,
         "notes": "",
         "createdAt": "2026-01-01T00:00:00.000Z",
-        "updatedAt": "2026-01-01T00:00:00.000Z"
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "customerId": ""
       },
       {
         "id": "v-audi-q8",
@@ -66,9 +69,11 @@
         "mileage": null,
         "notes": "",
         "createdAt": "2026-01-01T00:00:00.000Z",
-        "updatedAt": "2026-01-01T00:00:00.000Z"
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "customerId": ""
       }
     ],
+    "customers": [],
     "tasks": [
       {
         "id": "v-bmw-760-t0",
@@ -853,6 +858,28 @@
         "lastTestAt": "",
         "lastTestOk": null,
         "lastTestMessage": ""
+      },
+      "intake": {
+        "expiryDays": 14,
+        "inviteSubject": "Fahrzeugdaten für Ihre Umrüstung – bitte ergänzen",
+        "inviteBody": "Guten Tag {{name}},\n\nfür die Vorbereitung der Umrüstung benötigen wir einige Angaben zu folgenden Fahrzeugen:\n{{fahrzeuge}}\n\nBitte tragen Sie die Daten über diesen persönlichen Link ein. Ein Konto ist nicht nötig, und Sie können zwischenspeichern und später weitermachen:\n{{link}}\n\nDer Link ist gültig bis {{ablaufdatum}}. Bitte geben Sie ihn nicht weiter.\n\nVielen Dank und freundliche Grüße\nIhr ImportFUX-Team",
+        "reminderSubject": "Erinnerung: Fahrzeugdaten noch offen",
+        "reminderBody": "Guten Tag {{name}},\n\nuns fehlen noch Angaben zu folgenden Fahrzeugen:\n{{fahrzeuge}}\n\nHier ist Ihr neuer persönlicher Link (frühere Links sind nicht mehr gültig):\n{{link}}\n\nDer Link ist gültig bis {{ablaufdatum}}.\n\nVielen Dank und freundliche Grüße\nIhr ImportFUX-Team",
+        "defaultFields": {
+          "vin": "pflicht",
+          "mileage": "pflicht",
+          "firstRegistration": "optional",
+          "modelYear": "optional",
+          "engine": "optional",
+          "originCountry": "optional",
+          "originalMarket": "optional",
+          "equipment": "optional",
+          "infotainment": "optional",
+          "licensePlate": "optional",
+          "remarks": "optional",
+          "photos": "optional",
+          "documents": "optional"
+        }
       },
       "marketRegions": [
         "USA",

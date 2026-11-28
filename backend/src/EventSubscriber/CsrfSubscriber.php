@@ -39,6 +39,14 @@ final class CsrfSubscriber implements EventSubscriberInterface
             $event->setResponse(new JsonResponse(['error' => ['message' => 'Fremde Herkunft abgelehnt.']], 403));
             return;
         }
+        // Public intake: no session/cookie auth – the custom X-Intake-Token header is the credential and cannot be
+        // sent cross-site without a CORS preflight (which is never granted), so no session CSRF token is needed.
+        if (str_starts_with($r->getPathInfo(), '/api/public/')) {
+            if ((string) $r->headers->get('X-Intake-Token', '') === '') {
+                $event->setResponse(new JsonResponse(['error' => ['message' => 'Zugangsschlüssel fehlt.']], 403));
+            }
+            return;
+        }
         $token = (string) $r->headers->get('X-CSRF-Token', '');
         if ($token === '' || !$r->hasSession() || !$this->csrf->isTokenValid(new CsrfToken('api', $token))) {
             $event->setResponse(new JsonResponse(['error' => ['message' => 'CSRF-Token fehlt oder ist ungültig. Seite neu laden.', 'code' => 'csrf']], 403));

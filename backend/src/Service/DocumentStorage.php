@@ -26,8 +26,9 @@ final class DocumentStorage
     public function exists(string $id): bool { return is_file($this->path($id)); }
 
     /** @param resource $stream */
-    public function writeStream(string $id, $stream): int
+    public function writeStream(string $id, $stream, ?int $maxBytes = null): int
     {
+        $limit = min($maxBytes ?? $this->documentMaxBytes, $this->documentMaxBytes);
         $this->ensureDir();
         $target = $this->path($id);
         $tmp = $target.'.'.bin2hex(random_bytes(6)).'.tmp';
@@ -38,7 +39,7 @@ final class DocumentStorage
             $chunk = fread($stream, 1 << 16);
             if ($chunk === false) { break; }
             $size += \strlen($chunk);
-            if ($size > $this->documentMaxBytes) { fclose($out); @unlink($tmp); throw new HttpException(413, 'Dokument ist zu groß.'); }
+            if ($size > $limit) { fclose($out); @unlink($tmp); throw new HttpException(413, 'Dokument ist zu groß.'); }
             fwrite($out, $chunk);
         }
         fclose($out);
@@ -56,6 +57,18 @@ final class DocumentStorage
         rewind($s);
 
         return $this->writeStream($id, $s);
+    }
+
+    /** Copies a stored blob to a new ID (never overwrites). */
+    public function copy(string $fromId, string $toId): int
+    {
+        $src = $this->path($fromId);
+        $dst = $this->path($toId);
+        if (!is_file($src)) { throw new HttpException(404, 'Datei nicht gefunden.'); }
+        if (is_file($dst)) { throw new HttpException(409, 'Ziel-Dokument existiert bereits.'); }
+        $in = fopen($src, 'rb');
+        if ($in === false) { throw new HttpException(500, 'Datei nicht lesbar.'); }
+        try { return $this->writeStream($toId, $in); } finally { fclose($in); }
     }
 
     public function delete(string $id): void

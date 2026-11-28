@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { ChatMessage, VinDecodeRecord, CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
+import type { Customer, ChatMessage, VinDecodeRecord, CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
 import { normalize } from "./migrate";
 import { seedData } from "./seed";
 import { isApiMode } from "./mode";
@@ -40,6 +40,10 @@ interface Actions {
   clearChat: (threadId: string) => void;
   addVinDecode: (r: VinDecodeRecord) => void;
   deleteTool: (id: string) => void;
+  saveCustomer: (c: Customer) => void;
+  /** Deletes the customer and unassigns its vehicles (vehicles themselves stay). */
+  deleteCustomer: (id: string) => void;
+  assignVehicles: (customerId: string, vehicleIds: string[]) => void;
   replaceAll: (d: AppData) => void;
   resetDemo: () => void;
 }
@@ -110,6 +114,26 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   updateChatMessage: (threadId, msgId, patch) => set((s) => ({ chats: s.chats.map((c) => (c.id === threadId ? { ...c, messages: c.messages.map((m) => (m.id === msgId ? { ...m, ...patch } : m)) } : c)) })),
   clearChat: (threadId) => set((s) => ({ chats: s.chats.filter((c) => c.id !== threadId) })),
   addVinDecode: (r) => set((s) => ({ vinDecodes: s.vinDecodes.some((x) => x.id === r.id) ? s.vinDecodes.map((x) => (x.id === r.id ? r : x)) : [r, ...s.vinDecodes] })),
+  saveCustomer: (c) => set((s) => {
+    const nc = { ...c, updatedAt: now(), createdAt: c.createdAt || now() };
+    return { customers: s.customers.some((x) => x.id === c.id) ? s.customers.map((x) => (x.id === c.id ? nc : x)) : [...s.customers, nc] };
+  }),
+  deleteCustomer: (id) => set((s) => ({ customers: s.customers.filter((x) => x.id !== id), vehicles: s.vehicles.map((v) => (v.customerId === id ? { ...v, customerId: "", updatedAt: now() } : v)) })),
+  assignVehicles: (customerId, vehicleIds) => {
+    const before = get().vehicles;
+    set((s) => ({ vehicles: s.vehicles.map((v) => {
+      const want = vehicleIds.includes(v.id);
+      if (want && v.customerId !== customerId) return { ...v, customerId, updatedAt: now() };
+      if (!want && v.customerId === customerId) return { ...v, customerId: "", updatedAt: now() };
+      return v;
+    }) }));
+    const name = get().customers.find((c) => c.id === customerId)?.name ?? "";
+    for (const v of before) {
+      const want = vehicleIds.includes(v.id);
+      if (want && v.customerId !== customerId) get().log(v.id, `Kunde zugeordnet: ${name}`);
+      if (!want && v.customerId === customerId) get().log(v.id, `Kundenzuordnung entfernt: ${name}`);
+    }
+  },
   deleteTool: (id) => set((s) => ({ tools: s.tools.filter((x) => x.id !== id) })),
   replaceAll: (d) => set({ ...normalize(d) }),
   resetDemo: () => set({ ...seedData() }),
@@ -117,7 +141,7 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   name: "importfux-data-v1",
   storage: createJSONStorage(() => (isApiMode() ? noStorage : localStorage)),
   skipHydration: true,
-  version: 4,
+  version: 5,
   migrate: (persisted, version) => normalize(persisted, { ensureSeed: version < 2 }) as AppData & Actions,
   merge: (persisted, current) => (persisted && typeof persisted === "object" && Array.isArray((persisted as Partial<AppData>).vehicles) ? { ...current, ...normalize(persisted) } : current),
   partialize: (s): AppData => pick(s),
@@ -129,5 +153,5 @@ export function snapshot(): AppData { return pick(useApp.getState()); }
 function pick(s: AppData): AppData {
   return { vehicles: s.vehicles, tasks: s.tasks, codings: s.codings, parts: s.parts, costs: s.costs, docs: s.docs, history: s.history, knowledge: s.knowledge, templates: s.templates, settings: s.settings,
     matrix: s.matrix, inventory: s.inventory, beforeAfter: s.beforeAfter, research: s.research, tools: s.tools,
-    workspaces: s.workspaces, researchTemplates: s.researchTemplates, markets: s.markets, diagSessions: s.diagSessions, dtcs: s.dtcs, checklist: s.checklist, chats: s.chats, vinDecodes: s.vinDecodes };
+    workspaces: s.workspaces, researchTemplates: s.researchTemplates, markets: s.markets, diagSessions: s.diagSessions, dtcs: s.dtcs, checklist: s.checklist, chats: s.chats, vinDecodes: s.vinDecodes, customers: s.customers };
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_INTAKE } from "./intake";
 import type { AppData, MatrixItem, ResearchTemplate, Task, ToolEntry, Vehicle } from "./types";
 
 export const SEED_CHECKS = ["Infotainment", "Navigation", "Radiofrequenzen", "Ländercodierung", "Beleuchtung", "Kombiinstrument", "Telematik", "Zulassung", "Abschlussdiagnose"];
@@ -32,7 +33,7 @@ export const SEED_RESEARCH_TEMPLATES: ResearchTemplate[] = [
 
 function v(id: string, brand: string, model: string, year: number, chassis: string, modelNote: string): Vehicle {
   return { id, brand, model, year, chassis, modelNote, vin: "", originCountry: "", targetCountry: "Deutschland",
-    status: "eingang", mileage: null, notes: "", createdAt: T0, updatedAt: T0 };
+    status: "eingang", mileage: null, notes: "", createdAt: T0, updatedAt: T0, customerId: "" };
 }
 
 export function seedData(): AppData {
@@ -58,6 +59,7 @@ export function seedData(): AppData {
     chats: [], vinDecodes: [], workspaces: [], researchTemplates: SEED_RESEARCH_TEMPLATES, markets: [], diagSessions: [], dtcs: [], checklist: [],
     templates: [{ id: "tpl-standard", name: "Standard-Umrüstung Deutschland", description: "Prüfpositionen für die Umrüstung auf den deutschen Markt",
       tasks: SEED_CHECKS.map((c) => ({ title: `${c} prüfen`, category: c, priority: "mittel" as const, plannedHours: null, notes: "" })) }],
-    settings: { categories: [...SEED_CHECKS, "Sonstiges"], countries: ["Deutschland", "Österreich", "Schweiz", "USA", "Kanada", "Japan", "VAE", "Großbritannien"], defaultTargetCountry: "Deutschland", marketRegions: SEED_REGIONS, integration: DEFAULT_INTEGRATION },
+    settings: { categories: [...SEED_CHECKS, "Sonstiges"], countries: ["Deutschland", "Österreich", "Schweiz", "USA", "Kanada", "Japan", "VAE", "Großbritannien"], defaultTargetCountry: "Deutschland", marketRegions: SEED_REGIONS, integration: DEFAULT_INTEGRATION, intake: DEFAULT_INTAKE },
+    customers: [],
   };
 }

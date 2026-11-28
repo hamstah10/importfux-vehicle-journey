@@ -5,6 +5,10 @@ security:
         app_user:
             entity: { class: App\Entity\User, property: username }
     firewalls:
+        # customer intake: token in header, no session, no login – handled entirely by IntakePublicController
+        public_intake:
+            pattern: ^/api/public/
+            security: false
         main:
             lazy: true
             provider: app_user

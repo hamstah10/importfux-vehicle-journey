@@ -32,6 +32,7 @@ final class ResourceRegistry
                 'notes' => ['string', 1000000],
                 'createdAt' => ['string', 40],
                 'updatedAt' => ['string', 40],
+                'customerId' => ['string', 64],
             ]],
             'tasks' => ['class' => Record\Task::class, 'idField' => 'id', 'fields' => [
                 'vehicleId' => ['string', 64],
@@ -198,6 +199,15 @@ final class ResourceRegistry
             'chats' => ['class' => Record\ChatThread::class, 'idField' => 'id', 'fields' => [
                 'vehicleId' => ['string', 64],
                 'messages' => ['json', 'list'],
+            ]],
+            'customers' => ['class' => Record\Customer::class, 'idField' => 'id', 'fields' => [
+                'name' => ['string', 150],
+                'company' => ['string', 150],
+                'email' => ['string', 254],
+                'phone' => ['string', 50],
+                'notes' => ['string', 1000000],
+                'createdAt' => ['string', 40],
+                'updatedAt' => ['string', 40],
             ]],
             'vinDecodes' => ['class' => Record\VinDecodeRecord::class, 'idField' => 'id', 'fields' => [
                 'vehicleId' => ['string', 64],

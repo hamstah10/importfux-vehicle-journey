@@ -17,7 +17,7 @@ export const vehicleFields = (s: Settings): Field[] => {
 
 export const emptyVehicle = (s: Settings): Vehicle => ({
   id: "", brand: "", model: "", modelNote: "", chassis: "", year: null, vin: "", originCountry: "",
-  targetCountry: s.defaultTargetCountry, status: "eingang", mileage: null, notes: "", createdAt: "", updatedAt: "",
+  targetCountry: s.defaultTargetCountry, status: "eingang", mileage: null, notes: "", createdAt: "", updatedAt: "", customerId: "",
 });
 
 export const toVehicle = (base: Vehicle, v: Values): Vehicle => ({ ...base, ...(v as Partial<Vehicle>) });

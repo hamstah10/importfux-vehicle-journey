@@ -65,4 +65,8 @@ class Vehicle extends AbstractRecord
     #[ORM\Column(name: 'updated_at', type: 'string', length: 40)]
     #[Assert\Length(max: 40)]
     public string $updatedAt = '';
+
+    #[ORM\Column(name: 'customer_id', type: 'string', length: 64)]
+    #[Assert\Length(max: 64)]
+    public string $customerId = '';
 }

@@ -18,7 +18,7 @@ T = 1_000_000  # max chars for long text
 SPEC = {
  "vehicles": ("Vehicle", "vehicle", [("brand","s",100),("model","s",150),("modelNote","s",255),("chassis","s",50),("year","i",None),("vin","s",17),
    ("originCountry","s",100),("targetCountry","s",100),("status","e",["eingang","in_arbeit","wartet","abgeschlossen"]),("mileage","i",None),("notes","t",T),
-   ("createdAt","s",40),("updatedAt","s",40)]),
+   ("createdAt","s",40),("updatedAt","s",40),("customerId","s",64)]),
  "tasks": ("Task", "task", [V,("title","s",255),("category","s",100),("status","e",TS),("priority","e",PRIO),("notes","t",T),("sources","t",T),
    ("plannedHours","f",None),("actualHours","f",None),("cost","f",None),("dependsOn","j","list"),("parentId","n",64),("isFinalCheck","b",None),
    ("checkResult","e",["offen","bestanden","nicht_bestanden"])]),
@@ -49,6 +49,7 @@ SPEC = {
    ("status","e",["aktiv","passiv","geloescht","unbekannt"])]),
  "checklist": ("CheckItem", "check_item", [V,("area","s",150),("item","s",255,"item_name"),("result","e",["offen","ok","nicht_ok","nicht_anwendbar"]),("note","t",T)]),
  "chats": ("ChatThread", "chat_thread", [V,("messages","j","list")]),
+ "customers": ("Customer", "customer", [("name","s",150),("company","s",150),("email","s",254),("phone","s",50),("notes","t",T),("createdAt","s",40),("updatedAt","s",40)]),
  "vinDecodes": ("VinDecodeRecord", "vin_decode", [V,("vin","s",17),("provider","s",100),("decodedAt","s",40),("fields","j","map"),("appliedFields","j","list"),("appliedAt","s",40)]),
 }
 ID_FIELD = {"workspaces": "vehicleId"}

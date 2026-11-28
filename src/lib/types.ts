@@ -1,3 +1,5 @@
+import type { IntakeSettings } from "./intake";
+
 export type TaskStatus = "zu_pruefen" | "nicht_erforderlich" | "offen" | "in_arbeit" | "wartet" | "erledigt";
 export type Priority = "niedrig" | "mittel" | "hoch" | "kritisch";
 export type VehicleStatus = "eingang" | "in_arbeit" | "wartet" | "abgeschlossen";
@@ -12,7 +14,10 @@ export interface Vehicle {
   id: string; brand: string; model: string; modelNote: string; chassis: string;
   year: number | null; vin: string; originCountry: string; targetCountry: string;
   status: VehicleStatus; mileage: number | null; notes: string; createdAt: string; updatedAt: string;
+  /** Assigned customer ("" = none). */
+  customerId: string;
 }
+export interface Customer { id: string; name: string; company: string; email: string; phone: string; notes: string; createdAt: string; updatedAt: string; }
 export interface Task {
   id: string; vehicleId: string; title: string; category: string; status: TaskStatus;
   priority: Priority; notes: string; sources: string; plannedHours: number | null;
@@ -33,7 +38,7 @@ export interface HistoryEntry { id: string; vehicleId: string; at: string; text:
 export interface KnowledgeEntry { id: string; title: string; category: string; content: string; sources: string; tags: string; updatedAt: string; }
 export interface TemplateTask { title: string; category: string; priority: Priority; plannedHours: number | null; notes: string; }
 export interface Template { id: string; name: string; description: string; tasks: TemplateTask[]; }
-export interface Settings { categories: string[]; countries: string[]; defaultTargetCountry: string; marketRegions: string[]; integration: IntegrationSettings; }
+export interface Settings { categories: string[]; countries: string[]; defaultTargetCountry: string; marketRegions: string[]; integration: IntegrationSettings; intake: IntakeSettings; }
 
 export interface MatrixItem {
   id: string; vehicleId: string; system: string; current: string; target: string; need: Need;
@@ -78,5 +83,5 @@ export interface AppData {
   docs: DocMeta[]; history: HistoryEntry[]; knowledge: KnowledgeEntry[]; templates: Template[]; settings: Settings;
   matrix: MatrixItem[]; inventory: InventoryItem[]; beforeAfter: BeforeAfter[]; research: ResearchNote[]; tools: ToolEntry[];
   workspaces: Workspace[]; researchTemplates: ResearchTemplate[]; markets: MarketEntry[]; diagSessions: DiagSession[]; dtcs: Dtc[]; checklist: CheckItem[];
-  chats: ChatThread[]; vinDecodes: VinDecodeRecord[];
+  chats: ChatThread[]; vinDecodes: VinDecodeRecord[]; customers: Customer[];
 }

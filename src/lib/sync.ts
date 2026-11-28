@@ -11,7 +11,7 @@ import type { AppData } from "./types";
 type Coll = Exclude<keyof AppData, "settings">;
 export const COLLECTIONS: { key: Coll; idField: string }[] = ([
   "vehicles", "tasks", "codings", "parts", "costs", "docs", "history", "knowledge", "templates", "matrix", "inventory", "beforeAfter",
-  "research", "tools", "researchTemplates", "markets", "diagSessions", "dtcs", "checklist", "chats", "vinDecodes",
+  "research", "tools", "researchTemplates", "markets", "diagSessions", "dtcs", "checklist", "chats", "vinDecodes", "customers",
 ] as Coll[]).map((key) => ({ key, idField: "id" })).concat([{ key: "workspaces", idField: "vehicleId" }]);
 
 interface SyncState { pending: number; error: string | null; needsLogin: boolean; lastSyncedAt: string }

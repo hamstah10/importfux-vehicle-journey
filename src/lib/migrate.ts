@@ -1,5 +1,6 @@
 import type { AppData, Task } from "./types";
 import { seedData, SEED_VEHICLE_IDS } from "./seed";
+import { normIntake } from "./intake";
 
 type Obj = Record<string, unknown>;
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter((x): x is Obj => !!x && typeof x === "object") : []);
@@ -32,7 +33,8 @@ export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): Ap
   }));
   const s = (r["settings"] && typeof r["settings"] === "object" ? r["settings"] : {}) as Obj;
   const data: AppData = {
-    vehicles: arr(r["vehicles"]).filter(withId) as unknown as AppData["vehicles"],
+    vehicles: arr(r["vehicles"]).filter(withId).map((v) => ({ ...(v as unknown as AppData["vehicles"][number]), customerId: str(v["customerId"]) })),
+    customers: arr(r["customers"]).filter(withId).map((c) => ({ id: str(c["id"]), name: str(c["name"]), company: str(c["company"]), email: str(c["email"]), phone: str(c["phone"]), notes: str(c["notes"]), createdAt: str(c["createdAt"]), updatedAt: str(c["updatedAt"]) })),
     tasks,
     codings: arr(r["codings"]).filter(withId) as unknown as AppData["codings"],
     parts: arr(r["parts"]).filter(withId) as unknown as AppData["parts"],
@@ -46,6 +48,7 @@ export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): Ap
       countries: Array.isArray(s["countries"]) ? strArr(s["countries"]) : seed.settings.countries,
       defaultTargetCountry: str(s["defaultTargetCountry"], seed.settings.defaultTargetCountry),
       integration: normIntegration(s["integration"]),
+      intake: normIntake(s["intake"]),
       marketRegions: Array.isArray(s["marketRegions"]) ? strArr(s["marketRegions"]) : seed.settings.marketRegions,
     },
     matrix: arr(r["matrix"]).filter(withId).map((m) => ({ ...(m as unknown as AppData["matrix"][number]), taskIds: strArr(m["taskIds"]) })),

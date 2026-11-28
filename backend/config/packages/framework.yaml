@@ -17,6 +17,29 @@ framework:
         gc_maxlifetime: 28800
     php_errors:
         log: true
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+    cache:
+        pools:
+            cache.intake_limiter:
+                adapter: cache.adapter.filesystem
+    # customer intake page (keyed by client IP or request id)
+    rate_limiter:
+        intake_public:
+            policy: sliding_window
+            limit: 120
+            interval: '1 minute'
+            cache_pool: cache.intake_limiter
+        intake_token_fail:
+            policy: fixed_window
+            limit: 20
+            interval: '15 minutes'
+            cache_pool: cache.intake_limiter
+        intake_upload:
+            policy: sliding_window
+            limit: 40
+            interval: '10 minutes'
+            cache_pool: cache.intake_limiter
 
 when@test:
     framework:

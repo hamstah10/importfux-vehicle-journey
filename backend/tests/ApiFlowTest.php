@@ -56,7 +56,7 @@ final class ApiFlowTest extends WebTestCase
     private function vehicle(string $id): array
     {
         return ['id' => $id, 'brand' => 'BMW', 'model' => '760 XI', 'modelNote' => '', 'chassis' => 'G70', 'year' => 2023, 'vin' => '', 'originCountry' => '',
-            'targetCountry' => 'Deutschland', 'status' => 'eingang', 'mileage' => null, 'notes' => '', 'createdAt' => '2026-01-01T00:00:00Z', 'updatedAt' => '2026-01-01T00:00:00Z'];
+            'targetCountry' => 'Deutschland', 'status' => 'eingang', 'mileage' => null, 'notes' => '', 'createdAt' => '2026-01-01T00:00:00Z', 'updatedAt' => '2026-01-01T00:00:00Z', 'customerId' => ''];
     }
 
     public function testHealthIsPublicAndStateRequiresLogin(): void
