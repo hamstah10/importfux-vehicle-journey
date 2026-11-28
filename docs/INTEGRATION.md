@@ -55,3 +55,6 @@ Unbekannte Felder weglassen oder `null`. Bekannte Feldschlüssel werden auf Fahr
 
 ## Fehler
 HTTP-Statuscodes werden im Frontend verständlich angezeigt (401/403 Anmeldung, 404 Endpunkt, 5xx Backend). Zeitlimits: Health 10 s, VIN 20 s, KI 90 s.
+
+## Server-Modus (selbst gehostet)
+Mit `VITE_DATA_MODE=api` gehen alle Anfragen an die same-origin Basis `VITE_API_BASE` (Standard `/api`) mit Session-Cookie und `X-CSRF-Token`; die Backend-URL in den Einstellungen entfällt. Das mitgelieferte Symfony-Backend (`backend/`) implementiert diese Verträge. Siehe `docs/BACKEND_API.md` und `docs/DEPLOYMENT.md`.

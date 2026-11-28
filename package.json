@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:selfhost": "IMPORTFUX_SELFHOST=1 VITE_DATA_MODE=api vite build",
+    "export:seed": "bun scripts/export-seed.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",

@@ -13,6 +13,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApp } from "@/lib/store";
+import { isApiMode } from "@/lib/mode";
+import { ServerGate } from "@/components/selfhost/ServerGate";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -140,6 +142,10 @@ function RootComponent() {
 }
 
 function Hydrated({ children }: { children: ReactNode }) {
+  return isApiMode() ? <ServerGate>{children}</ServerGate> : <LocalHydrated>{children}</LocalHydrated>;
+}
+
+function LocalHydrated({ children }: { children: ReactNode }) {
   const hydrated = useApp((s) => s.hydrated);
   useEffect(() => { void useApp.persist.rehydrate(); }, []);
   if (!hydrated) return <div className="grid gap-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-32 w-full" /><Skeleton className="h-64 w-full" /></div>;

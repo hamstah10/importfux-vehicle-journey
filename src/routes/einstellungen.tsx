@@ -16,6 +16,11 @@ import { ConfirmDelete } from "@/components/shared/ConfirmDelete";
 import { snapshot, useApp } from "@/lib/store";
 import { blobToDataUrl, dataUrlToBlob, getDoc, putDoc } from "@/lib/docs-db";
 import type { AppData } from "@/lib/types";
+import { API_BASE, isApiMode } from "@/lib/mode";
+import { normalize } from "@/lib/migrate";
+import { api, apiErrorText, type ImportReport } from "@/services/api";
+import { loadFromServer } from "@/components/selfhost/ServerGate";
+import { useSync } from "@/lib/sync";
 
 export const Route = createFileRoute("/einstellungen")({
   head: () => ({ meta: [
@@ -63,15 +68,22 @@ function IntegrationCard() {
     <Card className="lg:col-span-2"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><PlugZap className="size-4 text-primary" />Integrationen (eigenes Backend)</CardTitle>
       <CardDescription>KI-Assistent und VIN-Decoder laufen ausschließlich über Ihren Symfony-Proxy. Hier werden keine API-Schlüssel gespeichert – die Anmeldung erfolgt über die Backend-Session. Anfragen nur nach bewusster Aktion.</CardDescription></CardHeader>
       <CardContent className="grid gap-4">
-        <form className="grid gap-1.5" onSubmit={(e) => { e.preventDefault(); if (url.trim() && urlError) return; set({ backendBaseUrl: url.trim(), lastTestOk: null, lastTestMessage: "", lastTestAt: "" }); toast.success("Backend-URL gespeichert"); }}>
-          <Label htmlFor="be-url">Backend-Basis-URL</Label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input id="be-url" className="font-mono" placeholder="https://importfux-backend.example.de" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Button type="submit" variant="outline" disabled={!!urlError || url.trim() === integ.backendBaseUrl}>Speichern</Button>
-            <Button type="button" disabled={busy || !!validateBaseUrl(integ.backendBaseUrl)} onClick={() => void test()}>{busy && <Loader2 className="size-4 animate-spin" />}Verbindung testen</Button>
+        {isApiMode() ? (
+          <div className="flex flex-col gap-2 rounded-md border p-3 text-sm sm:flex-row sm:items-center">
+            <p className="flex-1">Server-Modus: Anfragen gehen an <span className="font-mono">{API_BASE}</span> auf dieser Domain (Anmeldung über die Server-Sitzung).</p>
+            <Button type="button" disabled={busy} onClick={() => void test()}>{busy && <Loader2 className="size-4 animate-spin" />}Verbindung testen</Button>
           </div>
-          {urlError && <p className="text-xs text-destructive">{urlError}</p>}
-        </form>
+        ) : (
+        <form className="grid gap-1.5" onSubmit={(e) => { e.preventDefault(); if (url.trim() && urlError) return; set({ backendBaseUrl: url.trim(), lastTestOk: null, lastTestMessage: "", lastTestAt: "" }); toast.success("Backend-URL gespeichert"); }}>
+            <Label htmlFor="be-url">Backend-Basis-URL</Label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input id="be-url" className="font-mono" placeholder="https://importfux-backend.example.de" value={url} onChange={(e) => setUrl(e.target.value)} />
+              <Button type="submit" variant="outline" disabled={!!urlError || url.trim() === integ.backendBaseUrl}>Speichern</Button>
+              <Button type="button" disabled={busy || !!validateBaseUrl(integ.backendBaseUrl)} onClick={() => void test()}>{busy && <Loader2 className="size-4 animate-spin" />}Verbindung testen</Button>
+            </div>
+            {urlError && <p className="text-xs text-destructive">{urlError}</p>}
+          </form>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           {([["ai", "KI-Umrüstungsassistent", "aiEnabled"], ["vin", "VIN-Decoder", "vinEnabled"]] as const).map(([svc, label, key]) => (
             <div key={svc} className="flex items-center justify-between gap-3 rounded-md border p-3">
@@ -101,8 +113,31 @@ function SettingsPage() {
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `importfux-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     toast.success("Backup exportiert");
   };
+  const [preview, setPreview] = useState<{ report: ImportReport; payload: unknown; name: string } | null>(null);
+  const [importing, setImporting] = useState(false);
+  const serverImportPreview = async (f: File) => {
+    try {
+      const json = JSON.parse(await f.text()) as { app?: string; data?: AppData; files?: Record<string, string> };
+      if (json.app !== "ImportFUX" || !json.data || !Array.isArray(json.data.vehicles)) throw new Error("invalid");
+      const payload = { app: "ImportFUX", version: 1, data: normalize(json.data), files: json.files ?? {} };
+      setPreview({ report: await api.importBackup(payload, true), payload, name: f.name });
+    } catch (e) { toast.error(e instanceof SyntaxError || (e instanceof Error && e.message === "invalid") ? "Keine gültige ImportFUX-Backup-Datei" : `Prüfung fehlgeschlagen: ${apiErrorText(e)}`); }
+  };
+  const serverImportRun = async () => {
+    if (!preview) return;
+    if (useSync.getState().pending > 0 || useSync.getState().error) { toast.error("Erst alle Änderungen speichern (Hinweis oben beachten)."); return; }
+    setImporting(true);
+    try {
+      const r = await api.importBackup(preview.payload, false);
+      await loadFromServer();
+      toast.success(`Import abgeschlossen: ${sum(r.created)} neu, ${sum(r.duplicates)} Duplikate übersprungen`);
+      setPreview(null);
+    } catch (e) { toast.error(`Import fehlgeschlagen, nichts übernommen: ${apiErrorText(e)}`); }
+    finally { setImporting(false); }
+  };
   const importBackup = async (f: File | undefined) => {
     if (!f) return;
+    if (isApiMode()) { await serverImportPreview(f); if (file.current) file.current.value = ""; return; }
     try {
       const json = JSON.parse(await f.text()) as { app?: string; data?: AppData; files?: Record<string, string> };
       if (json.app !== "ImportFUX" || !json.data || !Array.isArray(json.data.vehicles)) throw new Error("invalid");
@@ -114,7 +149,7 @@ function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Einstellungen" subtitle="Alle Daten liegen ausschließlich lokal in diesem Browser." />
+      <PageHeader title="Einstellungen" subtitle={isApiMode() ? "Daten liegen auf Ihrem eigenen Server." : "Lokale Demo: Alle Daten liegen ausschließlich in diesem Browser."} />
       <div className="grid gap-4 lg:grid-cols-2">
         <IntegrationCard />
         <ListEditor title="Kategorien" desc="Für Aufgaben, Vorlagen und Wissensdatenbank." items={settings.categories} onChange={(categories) => updateSettings({ ...settings, categories })} />
@@ -122,15 +157,39 @@ function SettingsPage() {
         <Card><CardHeader><CardTitle className="text-base">Standard-Zielmarkt</CardTitle><CardDescription>Wird für neue Fahrzeugakten vorbelegt.</CardDescription></CardHeader>
           <CardContent><Select value={settings.defaultTargetCountry} onValueChange={(c) => { updateSettings({ ...settings, defaultTargetCountry: c }); toast.success("Standard-Zielmarkt gespeichert"); }}>
             <SelectTrigger aria-label="Standard-Zielmarkt"><SelectValue /></SelectTrigger><SelectContent>{settings.countries.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></CardContent></Card>
-        <Card><CardHeader><CardTitle className="text-base">Datensicherung</CardTitle><CardDescription>Export enthält alle Daten inklusive Dokumente. Keine Freigabe nach außen.</CardDescription></CardHeader>
+        <Card><CardHeader><CardTitle className="text-base">Datensicherung</CardTitle><CardDescription>Export enthält alle Daten inklusive Dokumente. Keine Freigabe nach außen.{isApiMode() && " Import übernimmt nur neue Datensätze – vorhandene IDs werden nie überschrieben."}</CardDescription></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button onClick={() => void exportBackup()}><Download className="size-4" />Backup exportieren</Button>
             <input ref={file} type="file" accept="application/json" className="hidden" aria-label="Backup-Datei" onChange={(e) => void importBackup(e.target.files?.[0])} />
             <Button variant="outline" onClick={() => file.current?.click()}><Upload className="size-4" />Backup importieren</Button>
-            <ConfirmDelete title="Auf Startdaten zurücksetzen?" description="Alle Änderungen werden durch die vier Start-Fahrzeugakten ersetzt. Vorher ein Backup exportieren."
-              onConfirm={() => { resetDemo(); toast.success("Auf Startdaten zurückgesetzt"); }} trigger={<Button variant="destructive"><RotateCcw className="size-4" />Zurücksetzen</Button>} />
-          </CardContent></Card>
+            {!isApiMode() && <ConfirmDelete title="Auf Startdaten zurücksetzen?" description="Alle Änderungen werden durch die vier Start-Fahrzeugakten ersetzt. Vorher ein Backup exportieren."
+              onConfirm={() => { resetDemo(); toast.success("Auf Startdaten zurückgesetzt"); }} trigger={<Button variant="destructive"><RotateCcw className="size-4" />Zurücksetzen</Button>} />}
+          </CardContent>
+          {preview && <ImportPreview preview={preview} busy={importing} onCancel={() => setPreview(null)} onConfirm={() => void serverImportRun()} />}
+          </Card>
       </div>
     </div>
+  );
+}
+
+const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+const SETTINGS_LABEL = { nicht_enthalten: "nicht enthalten", beibehalten: "Server-Einstellungen bleiben unverändert", uebernommen: "werden übernommen" } as const;
+
+function ImportPreview({ preview, busy, onCancel, onConfirm }: { preview: { report: ImportReport; name: string }; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
+  const r = preview.report;
+  const rows = Object.keys(r.created).filter((k) => (r.created[k] ?? 0) + (r.duplicates[k] ?? 0) > 0);
+  return (
+    <CardContent className="grid gap-3 border-t pt-4 text-sm" aria-label="Importvorschau">
+      <p className="font-medium">Prüfung „{preview.name}": gültig. Noch nichts übernommen.</p>
+      {rows.length === 0 ? <p className="text-muted-foreground">Die Datei enthält keine Datensätze.</p> : (
+        <table className="w-full text-left text-xs"><thead><tr className="text-muted-foreground"><th className="py-1">Bereich</th><th>Neu</th><th>Duplikat (übersprungen)</th></tr></thead>
+          <tbody>{rows.map((k) => <tr key={k} className="border-t"><td className="py-1 font-mono">{k}</td><td>{r.created[k]}</td><td>{r.duplicates[k]}</td></tr>)}</tbody></table>
+      )}
+      <p className="text-xs text-muted-foreground">Einstellungen: {SETTINGS_LABEL[r.settings]} · Dokumentdateien: {r.files}</p>
+      <div className="flex gap-2">
+        <Button onClick={onConfirm} disabled={busy || sum(r.created) === 0}>{busy && <Loader2 className="size-4 animate-spin" />}{sum(r.created)} Datensätze importieren</Button>
+        <Button variant="outline" onClick={onCancel} disabled={busy}>Abbrechen</Button>
+      </div>
+    </CardContent>
   );
 }

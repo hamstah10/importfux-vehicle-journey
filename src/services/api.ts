@@ -19,7 +19,7 @@ async function request(method: string, path: string, body?: Body, opts: { expect
   if (baseErr) throw new ApiError(baseErr, 0, [], "config");
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET" && method !== "HEAD") headers["X-CSRF-Token"] = csrfToken;
-  let payload: BodyInit | undefined;
+  let payload: BodyInit | null = null;
   if (body && "json" in body) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body.json); }
   if (body && "raw" in body) { headers["Content-Type"] = body.type || "application/octet-stream"; payload = body.raw; }
   const ctrl = new AbortController();

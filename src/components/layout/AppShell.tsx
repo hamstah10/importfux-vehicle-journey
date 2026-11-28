@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Bot, Globe, BookOpen, Car, Gauge, KanbanSquare, LayoutTemplate, NotebookPen, Settings, Wrench } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useApp } from "@/lib/store";
+import { isApiMode } from "@/lib/mode";
+import { ServerStatus } from "@/components/selfhost/ServerGate";
 
 const nav = [
   { title: "Dashboard", url: "/", icon: Gauge },
@@ -56,16 +58,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter><p className="px-2 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">Lokal gespeichert · Single-User</p></SidebarFooter>
+          <SidebarFooter><p className="px-2 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">{isApiMode() ? "Eigener Server · Single-User" : "Lokale Demo · nur dieser Browser"}</p></SidebarFooter>
         </Sidebar></div>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="print:hidden sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur">
             <SidebarTrigger />
-            <span className="text-sm text-muted-foreground">ImportFUX · Internationale Fahrzeugumrüstung</span>
+            <span className="truncate text-sm text-muted-foreground">ImportFUX · Internationale Fahrzeugumrüstung</span>
+            <div className="ml-auto flex items-center">
+              {isApiMode()
+                ? <HeaderServerStatus />
+                : <span title="Daten liegen nur in diesem Browser (localStorage/IndexedDB), nicht auf dem Server." className="rounded border border-primary/50 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">Lokale Demo</span>}
+            </div>
           </header>
           <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0">{children}</main>
         </div>
       </div>
     </SidebarProvider>
   );
+}
+
+function HeaderServerStatus() {
+  const hydrated = useApp((s) => s.hydrated);
+  return hydrated ? <ServerStatus /> : null;
 }

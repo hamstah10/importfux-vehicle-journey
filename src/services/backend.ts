@@ -1,5 +1,7 @@
 import type { z } from "zod";
 import type { IntegrationSettings } from "@/lib/types";
+import { isApiMode, API_BASE } from "@/lib/mode";
+import { getCsrfToken } from "./api";
 import { aiChatResponse, healthResponse, vinDecodeResponse, type AiChatRequest } from "./contracts";
 
 export type BackendErrorKind = "not_configured" | "disabled" | "invalid_url" | "network" | "timeout" | "http" | "invalid_response";
@@ -21,7 +23,7 @@ export function validateBaseUrl(url: string): string | null {
 
 export type IntegrationState = "nicht_konfiguriert" | "deaktiviert" | "konfiguriert";
 export function serviceState(s: IntegrationSettings, service: "ai" | "vin"): IntegrationState {
-  if (validateBaseUrl(s.backendBaseUrl)) return "nicht_konfiguriert";
+  if (!isApiMode() && validateBaseUrl(s.backendBaseUrl)) return "nicht_konfiguriert";
   return (service === "ai" ? s.aiEnabled : s.vinEnabled) ? "konfiguriert" : "deaktiviert";
 }
 
@@ -30,20 +32,23 @@ export function serviceState(s: IntegrationSettings, service: "ai" | "vin"): Int
  * no API keys are stored or sent from the frontend. Only ever called from an explicit user action.
  */
 async function call<T extends z.ZodTypeAny>(s: IntegrationSettings, path: string, init: RequestInit, schema: T, timeoutMs = 30000): Promise<z.infer<T>> {
-  const err = validateBaseUrl(s.backendBaseUrl);
+  // Server mode: same-origin API with session cookie + CSRF header. Demo mode: configured external base URL.
+  const api = isApiMode();
+  const err = api ? null : validateBaseUrl(s.backendBaseUrl);
   if (err) throw new BackendError(s.backendBaseUrl ? "invalid_url" : "not_configured", err);
-  const url = s.backendBaseUrl.trim().replace(/\/+$/, "") + path;
+  const url = api ? API_BASE + path.replace(/^\/api/, "") : s.backendBaseUrl.trim().replace(/\/+$/, "") + path;
+  const csrf: Record<string, string> = api && init.method !== "GET" ? { "X-CSRF-Token": getCsrfToken() } : {};
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res: Response;
   try {
-    res = await fetch(url, { ...init, credentials: "include", signal: ctrl.signal, headers: { Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
+    res = await fetch(url, { ...init, credentials: api ? "same-origin" : "include", signal: ctrl.signal, headers: { ...csrf, Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw new BackendError("timeout", `Zeitüberschreitung nach ${timeoutMs / 1000} s.`);
     throw new BackendError("network", "Backend nicht erreichbar (Netzwerk, CORS oder Zertifikat prüfen).");
   } finally { clearTimeout(timer); }
   if (!res.ok) {
-    const hint = res.status === 401 || res.status === 403 ? " – Anmeldung am Backend erforderlich." : res.status === 404 ? " – Endpunkt nicht vorhanden." : res.status >= 500 ? " – Fehler im Backend." : "";
+    const hint = res.status === 401 || res.status === 403 ? " – Anmeldung am Backend erforderlich." : res.status === 503 ? " – Provider auf dem Server nicht konfiguriert." : res.status === 404 ? " – Endpunkt nicht vorhanden." : res.status >= 500 ? " – Fehler im Backend." : "";
     throw new BackendError("http", `HTTP ${res.status}${hint}`, res.status);
   }
   let json: unknown;

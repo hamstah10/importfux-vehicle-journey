@@ -168,8 +168,11 @@ sqls += [
 tables = [t for _, t, _ in SPEC.values()] + ["app_settings", "app_user"]
 ups = "\n".join(f"        $this->addSql(\"{s}\");" for s in sqls)
 downs = "\n".join(f"        $this->addSql('DROP TABLE {t}');" for t in reversed(tables))
+import sys
 mdir = ROOT / "migrations"; mdir.mkdir(exist_ok=True)
-(mdir / "Version20261128000000.php").write_text(f"""<?php
+mig = mdir / "Version20261128000000.php"
+if not mig.exists() or "--rewrite-initial-migration" in sys.argv:
+  mig.write_text(f"""<?php
 
 declare(strict_types=1);
 

@@ -30,10 +30,12 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- All app data lives client-side in a persisted zustand store (`src/lib/store.ts`, localStorage) with `skipHydration`; pages render only after rehydration via the gate in `__root.tsx`. Why: single-user offline prototype, no backend yet.
+- Data mode is fixed at build time (`src/lib/mode.ts`, `VITE_DATA_MODE`): `demo` keeps the persisted zustand store in localStorage (labelled "Lokale Demo"); `api` loads `/api/state` after login, never touches localStorage and syncs diffs via `src/lib/sync.ts`, stopping with a visible error on failure. Why: self-hosted server is the source of truth, no silent fallbacks.
+- Self-hosted backend lives in `backend/` (Symfony, own `backend/AGENTS.md`); frontend schema changes must be mirrored in `backend/tools/gen_entities.py` plus a new migration, and seed changes re-exported with `scripts/export-seed.ts`. Why: strict server validation rejects unknown/missing fields.
+- Self-host frontend is a static SPA (`npm run build:selfhost`, output `dist/client`) behind Nginx (`deploy/nginx`); client code must not live in folders named `server`. Why: TanStack import protection blocks them in the client bundle.
 - Persisted store is versioned; `src/lib/migrate.ts` `normalize()` upgrades any stored or imported data (fills defaults, never drops records) and, only during version migration, re-adds missing initial seed vehicles by ID. Bump the persist version and extend `normalize()` for every schema change. Why: user data must survive upgrades and backup restores.
 - Search/diagnostic helpers (`src/lib/diag.ts`) only build external search URLs and suggest DTC patterns for user review; the app never fetches research or claims automatic results. Why: no external APIs, no fabricated findings.
 - AI assistant and VIN decoder call only the user's own backend proxy via `src/services/backend.ts` (contracts in `src/services/contracts.ts`, documented in `docs/INTEGRATION.md`); session-cookie auth, no API keys in the frontend, requests only on explicit user action, responses Zod-validated, results applied only after per-item confirmation. Why: user requires own Symfony proxy and no automatic changes.
-- Document blobs live in IndexedDB (`src/lib/docs-db.ts`); only metadata is in the store. Backup export embeds blobs as data URLs. Why: localStorage size limits.
+- Document blobs live in IndexedDB in demo mode and in the backend's private storage in api mode (`src/lib/docs-db.ts` dispatches); only metadata is in the store. Backup export embeds blobs as data URLs. Why: localStorage size limits.
 - KPI/progress/cost math lives in pure functions in `src/lib/kpi.ts` with tests in `src/test/kpi.test.ts`. Why: dashboard values must be computed, not hardcoded.
 - Seed data uses deterministic IDs and leaves unknown facts (VIN, origin country, equipment, coding parameters) empty. Why: never fabricate vehicle data.

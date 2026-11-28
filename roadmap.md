@@ -22,3 +22,10 @@
 - [x] VIN-Prüfung + Decoder-Vorschau + selektive Übernahme
 - [x] KI-Assistent global/pro Fahrzeug mit Kontextauswahl, Vorlagen, Entwürfen
 - [x] Einstellungen Integration + Testverbindung
+
+## Phase 5/6 – Selbst-Hosting
+- [x] Symfony-8-Backend in backend/ (Entities, Migration, REST, Validierung)
+- [x] Login mit Session-Cookie + CSRF, Admin-CLI, idempotenter Seed
+- [x] Private Dokumentablage, KI/VIN-Provider serverseitig
+- [x] Frontend Server-Modus (same-origin /api), Demo klar gekennzeichnet, Import mit Duplikatprüfung
+- [x] Nginx, .env.example, Deployment-Anleitung, Tests
