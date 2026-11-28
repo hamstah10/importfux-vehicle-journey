@@ -1,6 +1,6 @@
 # ImportFUX Backend (Symfony 8, PHP ≥ 8.4.1)
 
-Selbst gehostetes Single-User-Backend für ImportFUX. Deployment: `../docs/DEPLOYMENT.md` · API: `../docs/BACKEND_API.md`.
+Selbst gehostetes Single-User-Backend für ImportFUX. Deployment (CloudPanel, import.fux.business): `../docs/DEPLOYMENT.md` + `../deploy/cloudpanel/` · API: `../docs/BACKEND_API.md`.
 
 ```bash
 composer install

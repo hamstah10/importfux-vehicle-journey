@@ -1,180 +1,192 @@
-# ImportFUX – Selbst-Hosting auf dem eigenen VPS
+# ImportFUX auf dem CloudPanel-VPS – import.fux.business
 
-Ziel: Frontend (statische SPA) und Symfony-API auf **einer** Domain, z. B. `https://importfux.example.de`.
-Nginx liefert die SPA aus und leitet nur `/api/*` an PHP-FPM weiter. Keine Lovable Cloud, kein Supabase, keine öffentlichen Freigaben.
+| | |
+|---|---|
+| Domain | `https://import.fux.business` |
+| Site-User (CloudPanel) | `importfux` |
+| Projektroot (Symfony) | `/home/importfux/htdocs/import.fux.business` |
+| DocumentRoot | `/home/importfux/htdocs/import.fux.business/public` |
+| PHP | 8.5 (CloudPanel-Site-Einstellung; CLI `php8.5`) |
+| Datenbank | MySQL `importfux`, User `importfux`, `127.0.0.1:3306` (Preflight prüft das) |
+| Private Dokumente | `/home/importfux/importfux-data/documents` (außerhalb htdocs) |
+| Backups | `/home/importfux/backups/importfux` |
+| Quell-Repo auf dem Server | `/home/importfux/importfux-src` (Git-Checkout, nicht im htdocs) |
 
-> Alle Platzhalter (`importfux.example.de`, `IMPORTFUX_DB_*`, Pfade, Benutzer) durch Ihre Werte ersetzen.
-> Zugangsdaten gehören nur in `backend/.env.local` auf dem Server – nie ins Repository.
+Das DB-Passwort steht **nur** in `/home/importfux/htdocs/import.fux.business/.env.local` (chmod 600). Es gehört nicht ins Repository, nicht in Skripte und nicht in die Shell-History.
 
-## 1. Voraussetzungen
-
-- Linux-VPS mit Nginx, **PHP ≥ 8.4.1** (FPM + CLI) mit `ctype iconv intl mbstring pdo_mysql xml zip sodium opcache`
-- Composer 2, Node.js ≥ 20 (oder Bun) zum Bauen des Frontends (Bauen kann auch lokal erfolgen)
-- MySQL 8 (oder MariaDB ≥ 10.6 – dann `serverVersion=mariadb-10.x.y` in `DATABASE_URL`)
-- Datenbank + Benutzer mit Rechten nur auf diese Datenbank (bereits angelegt)
-- TLS-Zertifikat (z. B. certbot / Let's Encrypt)
-
-## 2. Verzeichnisstruktur
+## Aufbau
 
 ```text
-/var/www/importfux/
-  releases/2026-11-28_1200/   <- je Deployment ein Release
-    frontend/                 <- Inhalt von dist/client
-    backend/                  <- Inhalt von backend/ (ohne var/, vendor/ wird per composer install erzeugt)
-  current -> releases/2026-11-28_1200
-  shared/backend.env.local    <- echte Konfiguration (chmod 640)
-/var/lib/importfux/documents  <- private Dokumente (außerhalb Web-Root)
-/var/lib/importfux/sessions   <- optional: Sessions außerhalb des Releases
-/var/backups/importfux/       <- Backups
+/home/importfux/htdocs/import.fux.business/     <- Symfony-Projekt (aus backend/ im Repo kopiert)
+  .env            (Platzhalter, aus Repo)    .env.local   (echte Werte, nur Server)
+  bin/ config/ migrations/ resources/ src/   vendor/ (composer)   var/ (Cache, Logs, Sessions)
+  public/
+    index.php     <- Symfony-Frontcontroller, beantwortet nur /api/*
+    index.html    <- Vite-SPA (aus dist/client)
+    assets/       <- gehashte JS/CSS-Dateien
 ```
 
-## 3. Erstinstallation
+Nginx (CloudPanel-Vhost): `/api/*` → `index.php` (Symfony), `/assets/*` → Dateien, alles andere → `index.html`.
+`deploy.sh` kopiert den Build so nach `public/`, dass `index.php` nie überschrieben wird.
+
+## Skripte (`deploy/cloudpanel/`)
+
+| Skript | Wirkung | Standardverhalten |
+|---|---|---|
+| `preflight.sh` | prüft PHP-Version/-Erweiterungen, Composer, optional Node, `.env.local`, DB-Verbindung + `serverVersion`, Verzeichnisse, mysqldump, HTTPS | nur lesend |
+| `deploy.sh` | Installation **und** Update | ohne `--apply` nur Preflight + Plan + Probelauf |
+| `backup.sh` | DB-Dump, Dokumente, Code, `.env.local` mit Prüfsummen | löscht nichts (`--keep N` ab 3 optional) |
+| `admin.sh` | persönlichen Admin anlegen / mit `--replace` Passwort zurücksetzen | fragt Passwort verdeckt ab |
+| `smoke.sh` | HTTP-Prüfungen gegen die Live-Seite | nur lesend |
+| `rollback.sh` | Code (optional DB + Dokumente) aus einem Backup | ohne `--apply` Probelauf, DB nur nach Eingabe des DB-Namens, sichert vorher den aktuellen Stand |
+
+Alle Skripte laufen als Site-User `importfux` (nicht als root) und verwenden standardmäßig die Werte oben. Abweichungen per Umgebungsvariable, z. B. `PHP_BIN=/usr/bin/php8.5`.
+
+## 1. Einmalige Vorbereitung (CloudPanel-Oberfläche)
+
+1. **Site**: `import.fux.business` existiert als PHP-Site mit Site-User `importfux`. PHP-Version **8.5** einstellen. Die übrigen PHP-Einstellungen von CloudPanel bleiben, nur bei Bedarf erhöhen: `memory_limit` ≥ 256M, `upload_max_filesize` und `post_max_size` ≥ 60M, `max_execution_time` ≥ 120.
+2. **Root-Verzeichnis**: `import.fux.business/public` (wie bereits eingerichtet).
+3. **Datenbank**: `importfux` mit User `importfux` ist angelegt. Das Passwort steht nur in CloudPanel und später in `.env.local`.
+4. **SSL/TLS**: Let's-Encrypt-Zertifikat für `import.fux.business` ausstellen und die HTTP→HTTPS-Weiterleitung aktivieren.
+5. **Vhost**: In CloudPanel unter *Vhost* den Inhalt von `deploy/cloudpanel/nginx-vhost-snippet.conf` einfügen. Die Anleitung steht in der Datei. Kurz gesagt: Nur den bestehenden Block `location / {…}` ersetzen und die neuen Blöcke **vor** den PHP-Block setzen. Den PHP-Block mit `fastcgi_pass` (von CloudPanel verwaltet) **nicht** ändern. Danach speichern; CloudPanel testet die Konfiguration und lädt Nginx neu.
+6. **SSH als Site-User** (CloudPanel → Site → SSH/FTP → SSH-User, oder `su - importfux`).
+
+## 2. Erstinstallation
 
 ```bash
-# als Deploy-Benutzer
-R=/var/www/importfux/releases/$(date +%Y-%m-%d_%H%M)
-mkdir -p "$R" /var/www/importfux/shared
-git clone --depth 1 <IHR-REPO> /tmp/importfux-src
+# als importfux
+git clone <IHR-REPO> /home/importfux/importfux-src
+cd /home/importfux/importfux-src
 
-# Frontend bauen (Server-Modus, same-origin /api)
-cd /tmp/importfux-src
-npm ci                      # oder: bun install --frozen-lockfile
-npm run build:selfhost      # = IMPORTFUX_SELFHOST=1 VITE_DATA_MODE=api vite build
-cp -r dist/client "$R/frontend"
+# Konfiguration anlegen (nur einmal) – Passwort nur hier eintragen
+cp backend/.env.example /home/importfux/htdocs/import.fux.business/.env.local
+chmod 600 /home/importfux/htdocs/import.fux.business/.env.local
+nano /home/importfux/htdocs/import.fux.business/.env.local
+#   APP_SECRET:   php8.5 -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
+#   DATABASE_URL: Passwort URL-kodiert eintragen (@ → %40, : → %3A, / → %2F, # → %23, % → %25)
+#   serverVersion: der Wert, den preflight.sh meldet (z. B. 8.0.36 oder mariadb-10.11.6)
 
-# Backend
-cp -r backend "$R/backend"
-cd "$R/backend"
-cp .env.example /var/www/importfux/shared/backend.env.local   # einmalig, dann ausfüllen
-ln -sf /var/www/importfux/shared/backend.env.local .env.local
-composer install --no-dev --optimize-autoloader --classmap-authoritative
-composer dump-env prod      # erzeugt .env.local.php (schneller, optional)
-php bin/console cache:clear --env=prod
+# Prüfen (ändert nichts) – zeigt DB-Version, Erweiterungen, fehlende Werte
+deploy/cloudpanel/preflight.sh --build-frontend
 
-# Datenbank
-php bin/console doctrine:migrations:migrate --no-interaction
-php bin/console doctrine:schema:validate
+# Plan + Probelauf (ändert nichts)
+deploy/cloudpanel/deploy.sh --build-frontend
 
-# Persönlichen Admin anlegen (Passwort wird verdeckt abgefragt, min. 12 Zeichen, kein Standardpasswort)
-php bin/console app:admin:create --username=<ihr-name>
+# Ausführen: Backup → Backend → composer → Migrationen → Frontend → Rechte → Smoke-Tests
+deploy/cloudpanel/deploy.sh --build-frontend --apply
+#   optional --seed : die vier Start-Fahrzeugakten (idempotent, ohne erfundene Daten)
 
-# Optional: die vier Start-Fahrzeugakten (idempotent, überschreibt nichts, keine erfundenen Daten)
-php bin/console app:seed:initial --dry-run
-php bin/console app:seed:initial
-
-ln -sfn "$R" /var/www/importfux/current
+# Persönlichen Admin anlegen (kein Standardpasswort, min. 12 Zeichen)
+deploy/cloudpanel/admin.sh --username <ihr-name>
 ```
 
-`APP_SECRET` erzeugen: `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`
+Ist auf dem Server kein Node ≥ 20 installiert, das Frontend lokal bauen (`npm ci && npm run build:selfhost`), `dist/client` hochladen (z. B. nach `/home/importfux/importfux-dist`) und `--frontend-dist /home/importfux/importfux-dist` statt `--build-frontend` verwenden.
+
+Liegt in `public/` noch die Platzhalter-`index.php` von CloudPanel, verschiebt `deploy.sh` sie nach `…/backups/importfux/replaced-files/`. Sie wird nicht gelöscht.
+
+## 3. Updates
+
+```bash
+cd /home/importfux/importfux-src && git pull
+deploy/cloudpanel/deploy.sh --build-frontend            # Plan ansehen
+deploy/cloudpanel/deploy.sh --build-frontend --apply    # inkl. automatischem Backup vorher
+```
+
+Ein Update ersetzt nur `bin/ config/ migrations/ resources/ src/`, `composer.json/.lock`, `symfony.lock`, `.env`, `.env.example`, `public/index.php`, `public/index.html` und neue Assets.
+Unverändert bleiben `.env.local`, `var/`, die Dokumentablage, Backups und alte Assets (geöffnete Browser-Tabs funktionieren weiter).
 
 ## 4. Rechte
 
-```bash
-sudo mkdir -p /var/lib/importfux/documents
-sudo chown -R www-data:www-data /var/lib/importfux
-sudo chmod 750 /var/lib/importfux /var/lib/importfux/documents
-# Code gehört dem Deploy-Benutzer, PHP darf nur var/ schreiben
-sudo chown -R deploy:www-data "$R"
-sudo find "$R" -type d -exec chmod 750 {} \; && sudo find "$R" -type f -exec chmod 640 {} \;
-sudo chmod 750 "$R/backend/bin/console"
-sudo mkdir -p "$R/backend/var" && sudo chown -R www-data:www-data "$R/backend/var" && sudo chmod 770 "$R/backend/var"
-sudo chown deploy:www-data /var/www/importfux/shared/backend.env.local && sudo chmod 640 /var/www/importfux/shared/backend.env.local
-```
+CloudPanel führt PHP-FPM als Site-User `importfux` aus. Deshalb gehören alle Dateien `importfux`, und es ist kein `chown` und kein `www-data` nötig. `deploy.sh` setzt:
+- `.env.local` 600, `var/`, `vendor/` und die Dokumentablage 750, Backend-Code 750/640, `bin/console` 750
+- `public/` 755/644 (Nginx muss es lesen können)
+- Projektroot und übergeordnete Verzeichnisse bleiben, wie CloudPanel sie angelegt hat.
 
-Console-Befehle danach als `www-data` ausführen (`sudo -u www-data php bin/console …`), damit Cache-Dateien die richtigen Rechte haben.
+## 5. HTTPS und Cookies
 
-## 5. Nginx + HTTPS
+- Zertifikat und Weiterleitung kommen von CloudPanel (Abschnitt 1.4).
+- Das Session-Cookie `IMPORTFUX_SID` ist `HttpOnly` und `SameSite=Strict` und wird bei HTTPS automatisch `Secure` (CloudPanel übergibt `HTTPS=on` an PHP-FPM; `smoke.sh` prüft das).
+- HSTS erst nach erfolgreichem Zertifikat aktivieren (optionale Zeilen im Snippet).
+
+## 6. Backups
 
 ```bash
-sudo cp deploy/nginx/importfux-headers.conf /etc/nginx/snippets/
-sudo cp deploy/nginx/importfux.conf /etc/nginx/sites-available/importfux.conf   # Domain + PHP-Socket anpassen
-sudo ln -s /etc/nginx/sites-available/importfux.conf /etc/nginx/sites-enabled/
-sudo mkdir -p /var/www/letsencrypt
-sudo certbot certonly --webroot -w /var/www/letsencrypt -d importfux.example.de
-sudo nginx -t && sudo systemctl reload nginx
+deploy/cloudpanel/backup.sh                         # manuell
+crontab -e   # als importfux, täglich 02:30, 14 Stände behalten:
+30 2 * * * /home/importfux/importfux-src/deploy/cloudpanel/backup.sh --label daily --keep 14 >> /home/importfux/backups/backup.log 2>&1
 ```
 
-PHP-FPM: `upload_max_filesize`/`post_max_size` ≥ 60M, `memory_limit` ≥ 256M (Backup-Import mit eingebetteten Dokumenten), `opcache.enable=1`.
-Session-Cookie: `HttpOnly`, `SameSite=Strict`, `Secure` automatisch bei HTTPS. Ohne HTTPS nicht produktiv betreiben.
+Das Passwort gelangt nur über eine temporäre Datei mit Rechten 600 an `mysqldump` und erscheint nicht in der Prozessliste. Backups regelmäßig auf ein zweites System kopieren (z. B. CloudPanel-Remote-Backup oder `rsync` auf einen anderen Rechner).
+Zusätzlich kann in der App jederzeit ein JSON-Backup exportiert werden.
 
-## 6. Smoke-Tests nach jedem Deployment
+## 7. Smoke-Tests
 
 ```bash
-D=https://importfux.example.de
-curl -fsS $D/api/health                                   # {"status":"ok",...}
-curl -s -o /dev/null -w '%{http_code}\n' $D/api/state      # 401 (ohne Anmeldung)
-curl -s -o /dev/null -w '%{http_code}\n' -X PUT $D/api/settings -H 'Content-Type: application/json' -d '{}'   # 403 (CSRF)
-curl -s -o /dev/null -w '%{http_code}\n' $D/fahrzeuge      # 200 (SPA-Fallback)
-curl -s -o /dev/null -w '%{http_code}\n' $D/.env.local     # 404/403
-curl -sI $D/ | grep -i -E 'strict-transport|content-security'
-sudo -u www-data php /var/www/importfux/current/backend/bin/console doctrine:migrations:status
+deploy/cloudpanel/smoke.sh                 # https://import.fux.business
 ```
 
-Im Browser: anmelden → Dashboard zeigt „Server: gespeichert“ → Kategorie in Einstellungen hinzufügen → Seite neu laden → Kategorie vorhanden → Dokument hochladen und herunterladen → abmelden.
+Geprüft wird:
+- `/api/health` antwortet mit JSON (nicht mit PHP-Quelltext).
+- `/api/state` liefert ohne Anmeldung 401.
+- Schreiben ohne CSRF-Token liefert 403.
+- Unbekannte `/api`-Pfade liefern 404 von Symfony.
+- SPA-Routen liefern `index.html`.
+- `.env`, `composer.json`, `var/log` usw. werden nicht ausgeliefert.
+- Das Cookie hat die richtigen Flags.
+- HTTP leitet auf HTTPS weiter.
 
-## 7. Lokale Browserdaten einmalig übernehmen
+Im Browser danach:
+1. Anmelden; oben steht „Server: gespeichert“.
+2. Eine Kategorie hinzufügen und die Seite neu laden: Die Kategorie ist noch da.
+3. Ein Dokument hoch- und wieder herunterladen.
+4. Abmelden.
 
-1. In der bisherigen lokalen Demo: *Einstellungen → Backup exportieren* (JSON inkl. Dokumente).
-2. Auf dem Server angemeldet: *Einstellungen → Backup importieren*.
-3. Die Datei wird vollständig geprüft (Dry-Run). Die Vorschau zeigt neue Datensätze und Duplikate (gleiche ID → werden übersprungen, nie überschrieben). Erst nach Klick auf „… importieren“ wird geschrieben; bei einem Fehler wird nichts übernommen.
+## 8. Lokale Demo-Daten übernehmen
 
-## 8. Backups
+In der lokalen Demo unter *Einstellungen → Backup exportieren* sichern. Dann auf `import.fux.business` angemeldet *Backup importieren* wählen.
+Es folgt eine Vorschau mit neuen Datensätzen und Duplikaten. Vorhandene IDs werden übersprungen, nie überschrieben, und geschrieben wird erst nach Bestätigung.
+
+## 9. Rollback
 
 ```bash
-# /etc/cron.d/importfux-backup  (täglich 02:30)
-30 2 * * * root /usr/local/bin/importfux-backup.sh
+ls /home/importfux/backups/importfux/
+deploy/cloudpanel/rollback.sh /home/importfux/backups/importfux/<STAND>-pre-deploy              # Probelauf
+deploy/cloudpanel/rollback.sh /home/importfux/backups/importfux/<STAND>-pre-deploy --apply      # Code + Frontend
+deploy/cloudpanel/rollback.sh /home/importfux/backups/importfux/<STAND>-pre-deploy --apply --with-db   # + Datenbank + Dokumente
 ```
 
-```bash
-#!/bin/sh
-# /usr/local/bin/importfux-backup.sh  – Zugangsdaten in /root/.my.cnf (chmod 600), nicht im Skript
-set -eu
-T=$(date +%F_%H%M); B=/var/backups/importfux; mkdir -p "$B"
-mysqldump --single-transaction --routines --no-tablespaces IMPORTFUX_DB_NAME | gzip > "$B/db_$T.sql.gz"
-tar -czf "$B/documents_$T.tar.gz" -C /var/lib/importfux documents
-cp /var/www/importfux/shared/backend.env.local "$B/env_$T.local" && chmod 600 "$B/env_$T.local"
-find "$B" -type f -mtime +30 -delete
-```
+`rollback.sh` prüft die Prüfsummen und sichert den aktuellen Stand vorher. Die Dokumentablage wird nur umbenannt, nicht gelöscht.
+Hat ein Update Migrationen ausgeführt, gehört zum Code-Rollback in der Regel auch `--with-db`.
 
-Backups regelmäßig auf ein zweites System kopieren und eine Wiederherstellung testen:
-`gunzip -c db_….sql.gz | mysql IMPORTFUX_DB_NAME` und `tar -xzf documents_….tar.gz -C /var/lib/importfux`.
-Zusätzlich kann jederzeit in der App ein JSON-Backup exportiert werden.
+## 10. KI und VIN (optional)
 
-## 9. Updates und Rollback
+In `.env.local` eintragen und anschließend `php8.5 bin/console cache:clear` ausführen:
+- KI: `AI_PROVIDER=openai_compatible`, `AI_API_BASE_URL`, `AI_API_KEY`, `AI_MODEL`
+- VIN: `VIN_PROVIDER=nhtsa_vpic` (US-Datenbank, für Nicht-US-Fahrzeuge oft lückenhaft) oder `http_json`
 
-Update: neues Release wie in Abschnitt 3 bauen (ohne Admin/Seed), **vorher Backup**, dann
-`doctrine:migrations:migrate`, Smoke-Tests, Symlink `current` umstellen, `systemctl reload php8.4-fpm`.
+Ohne diese Werte antworten die Dienste mit „nicht konfiguriert“; simulierte Antworten gibt es nicht. In der App zusätzlich unter *Einstellungen → Integrationen* aktivieren.
 
-Rollback:
-```bash
-ln -sfn /var/www/importfux/releases/<VORHERIGES_RELEASE> /var/www/importfux/current
-sudo systemctl reload php8.4-fpm nginx
-# Nur falls das neue Release Migrationen ausgeführt hat und das alte Release sie nicht verträgt:
-sudo -u www-data php bin/console doctrine:migrations:migrate prev --no-interaction   # im NEUEN Release ausführen, vor dem Umschalten
-# Bei Datenproblemen: DB-Dump aus Abschnitt 8 wiederherstellen.
-```
-Alte Releases (z. B. die letzten 3) aufbewahren.
+## 11. Fehlersuche
 
-## 10. KI- und VIN-Provider (optional)
+| Symptom | Ursache / Lösung |
+|---|---|
+| `/api/health` zeigt PHP-Quelltext | Im `/api/`-Block steht `try_files` statt `rewrite ^ /index.php last;` → Snippet übernehmen |
+| `/` zeigt Symfony-404 statt App | Block `location = /` aus dem Snippet fehlt (CloudPanel nutzt `index index.php …`) |
+| API-Fehler kommen als HTML-Seite statt JSON | CloudPanels PHP-Block hat `fastcgi_intercept_errors on` **und** eine `error_page` → `error_page` für `/api/` entfernen |
+| `You have requested a non-existent parameter` | ältere Konfiguration mit `resolve:` – mit aktuellem Stand behoben (URL-kodierte Passwörter erlaubt) |
+| 403 „CSRF-Token“ | Seite neu laden; auch auf Proxy/CDN achten, der Cookies entfernt |
+| Logs | `var/log/prod.log`, CloudPanel → Logs (Nginx/PHP-FPM) |
 
-In `backend.env.local` setzen, danach `cache:clear`:
-- `AI_PROVIDER=openai_compatible`, `AI_API_BASE_URL`, `AI_API_KEY`, `AI_MODEL` (beliebiger OpenAI-kompatibler Anbieter)
-- `VIN_PROVIDER=nhtsa_vpic` (öffentliche US-Datenbank, ohne Schlüssel, für Nicht-US-Fahrzeuge oft lückenhaft) oder `http_json` mit `VIN_API_BASE_URL`/`VIN_API_KEY`
+## 12. Was getestet wurde – und was nicht
 
-Ohne Konfiguration antworten `/api/ai/chat` und `/api/vin/decode` mit 503 „nicht konfiguriert“ – es gibt keine simulierten Antworten.
-In der App zusätzlich unter *Einstellungen → Integrationen* den jeweiligen Dienst aktivieren.
+In der Entwicklungsumgebung **nachgebildet und getestet** (PHP 8.5.12 CLI + FPM, MySQL 8.4.11, Nginx 1.30 mit einem Vhost im CloudPanel-Stil und dem Snippet):
+- `preflight.sh`, `deploy.sh` (Probelauf, Erstinstallation mit CloudPanel-Platzhalter-`index.php`, Update ein zweites Mal), `admin.sh`, `backup.sh`, `rollback.sh --apply --with-db`, `smoke.sh`
+- ein DB-Passwort mit Sonderzeichen (`@ : / "`)
+- Browser: Anmeldung, Speichern auf dem Server, Neuladen
+- alle Backend- und Frontend-Tests
 
-## 11. Was in der Entwicklungsumgebung getestet wurde – und was nicht
-
-Getestet (Sandbox, PHP 8.4.27, MySQL 8.4.11, Composer, Nginx 1.30):
-- `composer update`, alle PHPUnit-Tests (Login/CSRF/Cookies, CRUD, Validierung, Dokumente, Import, Seed)
-- Migration gegen MySQL 8.4 + `doctrine:schema:validate` (synchron), `app:admin:create`, `app:seed:initial` (zweimal = idempotent)
-- Frontend-Build `build:selfhost`, Browser-Ablauf gegen PHP-Server + MySQL: Anmeldung, Speichern, Neuladen, Backup-Import mit Vorschau, Fehleranzeige bei Serverausfall
-- `nginx -t` Syntaxprüfung der Site-Konfiguration
-
-Nicht ausführbar / nicht getestet:
-- Echter VPS, echte Domain, TLS/certbot, PHP-FPM-Socket, Dateirechte als `www-data`, Firewall
-- MariaDB (nur MySQL 8.4 getestet), Ihre konkrete MySQL-Version
-- Echte KI- und VIN-Provider-Aufrufe (keine Zugangsdaten; NHTSA nicht live abgefragt)
-- Backup-/Restore-Skript und Rollback-Ablauf auf dem Server
-- Session-Ablauf nach 8 h in Echtzeit, Login-Drosselung über 15 Minuten
+**Nicht ausführbar:**
+- der echte VPS, das echte CloudPanel-Vhost-Template und der echte FPM-Port
+- Let's Encrypt, HTTPS-Cookie `Secure` unter echter Domain, HTTP→HTTPS-Weiterleitung
+- Ihre MySQL-Version und Ihr DB-Passwort
+- Cron, Remote-Backups, echte KI-/VIN-Anbieter

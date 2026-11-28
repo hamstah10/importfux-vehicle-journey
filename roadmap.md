@@ -29,3 +29,9 @@
 - [x] Private Dokumentablage, KI/VIN-Provider serverseitig
 - [x] Frontend Server-Modus (same-origin /api), Demo klar gekennzeichnet, Import mit Duplikatprüfung
 - [x] Nginx, .env.example, Deployment-Anleitung, Tests
+
+## CloudPanel-Deployment
+- [x] Skripte preflight/deploy/backup/admin/smoke/rollback für import.fux.business
+- [x] Nginx-Vhost-Snippet ohne FPM-Angaben, SPA und /api getrennt
+- [x] Integrationsfehler behoben (Passwort mit %, /api-Quelltext, unnötiger Settings-PUT, Speicherstatus)
+- [ ] Ausführung auf dem echten VPS (wartet auf Nutzer)

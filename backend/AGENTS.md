@@ -6,3 +6,4 @@
 - Single admin only, created via `app:admin:create`; never a default password or password CLI argument.
 - Provider secrets only in server env (`.env.local`/real env); `.env` holds empty placeholders. Documents live outside the web root and are served only by `DocumentController`.
 - Backup import validates the whole file first and never overwrites existing IDs.
+- `DATABASE_URL` is read without `resolve:` in doctrine.yaml. Why: URL-encoded passwords contain `%`, which `resolve:` treats as parameters.
