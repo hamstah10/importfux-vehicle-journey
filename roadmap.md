@@ -15,3 +15,10 @@
 - [x] Recherchevorlagen + Recherchecenter (Suchlinks, Übernahme)
 - [x] Marktvergleichsmatrix
 - [x] Diagnose-Import, DTCs, Vorher/Nachher, Funktionsprüfung, Arbeitskarte
+
+## Phase 4
+- [x] Datenmodell v4 (Chat, VIN-Decodes, Integrationseinstellungen)
+- [x] Backend-Adapter + Verträge (docs/INTEGRATION.md)
+- [x] VIN-Prüfung + Decoder-Vorschau + selektive Übernahme
+- [x] KI-Assistent global/pro Fahrzeug mit Kontextauswahl, Vorlagen, Entwürfen
+- [x] Einstellungen Integration + Testverbindung

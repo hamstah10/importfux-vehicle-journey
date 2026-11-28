@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssistentRouteImport } from './routes/assistent'
 import { Route as AufgabenRouteImport } from './routes/aufgaben'
 import { Route as EinstellungenRouteImport } from './routes/einstellungen'
 import { Route as MaerkteRouteImport } from './routes/maerkte'
@@ -25,6 +26,11 @@ import { Route as FahrzeugeIdBerichtRouteImport } from './routes/fahrzeuge/$id_.
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistentRoute = AssistentRouteImport.update({
+  id: '/assistent',
+  path: '/assistent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AufgabenRoute = AufgabenRouteImport.update({
@@ -85,6 +91,7 @@ const FahrzeugeIdBerichtRoute = FahrzeugeIdBerichtRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistent': typeof AssistentRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
   '/maerkte': typeof MaerkteRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assistent': typeof AssistentRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
   '/maerkte': typeof MaerkteRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistent': typeof AssistentRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
   '/maerkte': typeof MaerkteRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assistent'
     | '/aufgaben'
     | '/einstellungen'
     | '/maerkte'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/assistent'
     | '/aufgaben'
     | '/einstellungen'
     | '/maerkte'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/assistent'
     | '/aufgaben'
     | '/einstellungen'
     | '/maerkte'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistentRoute: typeof AssistentRoute
   AufgabenRoute: typeof AufgabenRoute
   EinstellungenRoute: typeof EinstellungenRoute
   MaerkteRoute: typeof MaerkteRoute
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistent': {
+      id: '/assistent'
+      path: '/assistent'
+      fullPath: '/assistent'
+      preLoaderRoute: typeof AssistentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aufgaben': {
@@ -277,6 +297,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistentRoute: AssistentRoute,
   AufgabenRoute: AufgabenRoute,
   EinstellungenRoute: EinstellungenRoute,
   MaerkteRoute: MaerkteRoute,

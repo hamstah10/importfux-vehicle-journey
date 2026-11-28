@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { AssistantChat } from "@/features/ai/AssistantChat";
+import { VinPanel } from "@/features/vin/VinPanel";
 import { WorkspaceTab } from "@/features/vehicle/Workspace";
 import { ChecklistTab, DiagTab } from "@/features/vehicle/DiagTabs";
 import { ArrowLeft, ClipboardList, FileText, Pencil, Trash2 } from "lucide-react";
@@ -16,7 +18,7 @@ import { deleteDoc } from "@/lib/docs-db";
 import { toVehicle, vehicleFields } from "@/features/vehicle/vehicleForm";
 import { CodingsTab, CostsTab, DocsTab, HistoryTab, OverviewTab, PartsTab, TasksTab } from "@/features/vehicle/Tabs";
 
-const TABS = [["uebersicht", "Übersicht"], ["arbeitsbereich", "Arbeitsbereich"], ["matrix", "Matrix"], ["bestand", "Bestand"], ["aufgaben", "Aufgaben"], ["diagnose", "Diagnose"], ["funktionspruefung", "Funktionsprüfung"], ["codierungen", "Codierungen"], ["ersatzteile", "Ersatzteile"], ["dokumente", "Dokumente"], ["vorher-nachher", "Vorher/Nachher"], ["recherche", "Recherche"], ["kosten", "Kosten"], ["verlauf", "Verlauf"]] as const;
+const TABS = [["uebersicht", "Übersicht"], ["arbeitsbereich", "Arbeitsbereich"], ["matrix", "Matrix"], ["bestand", "Bestand"], ["aufgaben", "Aufgaben"], ["diagnose", "Diagnose"], ["funktionspruefung", "Funktionsprüfung"], ["codierungen", "Codierungen"], ["ersatzteile", "Ersatzteile"], ["dokumente", "Dokumente"], ["vorher-nachher", "Vorher/Nachher"], ["recherche", "Recherche"], ["kosten", "Kosten"], ["fin", "FIN-Decoder"], ["assistent", "KI-Assistent"], ["verlauf", "Verlauf"]] as const;
 
 export const Route = createFileRoute("/fahrzeuge/$id")({
   validateSearch: (s: Record<string, unknown>): { tab?: string } => (typeof s["tab"] === "string" ? { tab: s["tab"] } : {}),
@@ -54,6 +56,8 @@ function VehicleDetail() {
       <Tabs value={current} onValueChange={(t) => void navigate({ to: ".", search: { tab: t }, replace: true })}>
         <div className="overflow-x-auto pb-1"><TabsList>{TABS.map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}</TabsList></div>
         <TabsContent value="uebersicht"><OverviewTab v={v} /></TabsContent>
+        <TabsContent value="fin"><VinPanel key={v.id} vehicle={v} /></TabsContent>
+        <TabsContent value="assistent"><AssistantChat key={v.id} vehicleId={v.id} /></TabsContent>
         <TabsContent value="arbeitsbereich"><WorkspaceTab v={v} /></TabsContent>
         <TabsContent value="diagnose"><DiagTab v={v} /></TabsContent>
         <TabsContent value="funktionspruefung"><ChecklistTab v={v} /></TabsContent>

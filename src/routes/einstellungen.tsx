@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Download, RotateCcw, Upload, X } from "lucide-react";
+import { Download, Loader2, PlugZap, RotateCcw, Upload, X } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { backend, errorMessage, serviceState, validateBaseUrl } from "@/services/backend";
+import { dateTime } from "@/lib/labels";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +39,56 @@ function ListEditor({ title, desc, items, onChange }: { title: string; desc: str
   );
 }
 
+function IntegrationCard() {
+  const { settings, updateSettings } = useApp();
+  const integ = settings.integration;
+  const [url, setUrl] = useState(integ.backendBaseUrl);
+  const [busy, setBusy] = useState(false);
+  const urlError = url.trim() ? validateBaseUrl(url) : null;
+  const set = (p: Partial<typeof integ>) => updateSettings({ ...settings, integration: { ...integ, ...p } });
+  const stateLabel = (svc: "ai" | "vin") => ({ nicht_konfiguriert: "Nicht konfiguriert", deaktiviert: "Deaktiviert", konfiguriert: "Konfiguriert" })[serviceState(integ, svc)];
+  const test = async () => {
+    setBusy(true);
+    try {
+      const r = await backend.health(integ);
+      const svc = r.services ? ` · KI: ${r.services.ai ? "verfügbar" : "nicht verfügbar"}, VIN: ${r.services.vin ? "verfügbar" : "nicht verfügbar"}` : "";
+      set({ lastTestAt: new Date().toISOString(), lastTestOk: true, lastTestMessage: `Verbunden${r.version ? ` (Version ${r.version})` : ""}${svc}` });
+      toast.success("Verbindung erfolgreich");
+    } catch (e) {
+      set({ lastTestAt: new Date().toISOString(), lastTestOk: false, lastTestMessage: errorMessage(e) });
+      toast.error("Verbindung fehlgeschlagen");
+    } finally { setBusy(false); }
+  };
+  return (
+    <Card className="lg:col-span-2"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><PlugZap className="size-4 text-primary" />Integrationen (eigenes Backend)</CardTitle>
+      <CardDescription>KI-Assistent und VIN-Decoder laufen ausschließlich über Ihren Symfony-Proxy. Hier werden keine API-Schlüssel gespeichert – die Anmeldung erfolgt über die Backend-Session. Anfragen nur nach bewusster Aktion.</CardDescription></CardHeader>
+      <CardContent className="grid gap-4">
+        <form className="grid gap-1.5" onSubmit={(e) => { e.preventDefault(); if (url.trim() && urlError) return; set({ backendBaseUrl: url.trim(), lastTestOk: null, lastTestMessage: "", lastTestAt: "" }); toast.success("Backend-URL gespeichert"); }}>
+          <Label htmlFor="be-url">Backend-Basis-URL</Label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input id="be-url" className="font-mono" placeholder="https://importfux-backend.example.de" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <Button type="submit" variant="outline" disabled={!!urlError || url.trim() === integ.backendBaseUrl}>Speichern</Button>
+            <Button type="button" disabled={busy || !!validateBaseUrl(integ.backendBaseUrl)} onClick={() => void test()}>{busy && <Loader2 className="size-4 animate-spin" />}Verbindung testen</Button>
+          </div>
+          {urlError && <p className="text-xs text-destructive">{urlError}</p>}
+        </form>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([["ai", "KI-Umrüstungsassistent", "aiEnabled"], ["vin", "VIN-Decoder", "vinEnabled"]] as const).map(([svc, label, key]) => (
+            <div key={svc} className="flex items-center justify-between gap-3 rounded-md border p-3">
+              <div><p className="text-sm font-medium">{label}</p><p className="text-xs text-muted-foreground">Status: {stateLabel(svc)}</p></div>
+              <Switch aria-label={`${label} aktivieren`} checked={integ[key]} onCheckedChange={(c) => set({ [key]: c })} />
+            </div>
+          ))}
+        </div>
+        <div className="rounded-md border p-3 text-sm">
+          {integ.lastTestOk === null ? <p className="text-muted-foreground">Noch kein Verbindungstest durchgeführt.</p>
+            : <p className={integ.lastTestOk ? "text-success" : "text-destructive"}>{integ.lastTestOk ? "" : "Fehler: "}{integ.lastTestMessage}<span className="block text-xs text-muted-foreground">Getestet {dateTime(integ.lastTestAt)}</span></p>}
+          <p className="mt-2 text-xs text-muted-foreground">Erwartete Endpunkte: GET /api/health · POST /api/ai/chat · POST /api/vin/decode (siehe Integrationsdokumentation im Projekt).</p>
+        </div>
+      </CardContent></Card>
+  );
+}
+
 function SettingsPage() {
   const { settings, updateSettings, replaceAll, resetDemo } = useApp();
   const file = useRef<HTMLInputElement>(null);
@@ -62,6 +116,7 @@ function SettingsPage() {
     <div>
       <PageHeader title="Einstellungen" subtitle="Alle Daten liegen ausschließlich lokal in diesem Browser." />
       <div className="grid gap-4 lg:grid-cols-2">
+        <IntegrationCard />
         <ListEditor title="Kategorien" desc="Für Aufgaben, Vorlagen und Wissensdatenbank." items={settings.categories} onChange={(categories) => updateSettings({ ...settings, categories })} />
         <ListEditor title="Länder" desc="Für Herkunftsland und Zielmarkt." items={settings.countries} onChange={(countries) => updateSettings({ ...settings, countries })} />
         <Card><CardHeader><CardTitle className="text-base">Standard-Zielmarkt</CardTitle><CardDescription>Wird für neue Fahrzeugakten vorbelegt.</CardDescription></CardHeader>

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
+import type { ChatMessage, VinDecodeRecord, CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
 import { normalize } from "./migrate";
 import { seedData } from "./seed";
 
@@ -31,6 +31,10 @@ interface Actions {
   saveResearchTemplate: (t: ResearchTemplate) => void;
   deleteResearchTemplate: (id: string) => void;
   updateWorkspace: (vehicleId: string, patch: Partial<Workspace>) => void;
+  appendChat: (threadId: string, vehicleId: string, msg: ChatMessage) => void;
+  updateChatMessage: (threadId: string, msgId: string, patch: Partial<ChatMessage>) => void;
+  clearChat: (threadId: string) => void;
+  addVinDecode: (r: VinDecodeRecord) => void;
   deleteTool: (id: string) => void;
   replaceAll: (d: AppData) => void;
   resetDemo: () => void;
@@ -51,7 +55,7 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
     codings: s.codings.filter((x) => x.vehicleId !== id), parts: s.parts.filter((x) => x.vehicleId !== id),
     costs: s.costs.filter((x) => x.vehicleId !== id), docs: s.docs.filter((x) => x.vehicleId !== id),
     history: s.history.filter((x) => x.vehicleId !== id), matrix: s.matrix.filter((x) => x.vehicleId !== id),
-    inventory: s.inventory.filter((x) => x.vehicleId !== id), workspaces: s.workspaces.filter((x) => x.vehicleId !== id),
+    inventory: s.inventory.filter((x) => x.vehicleId !== id), workspaces: s.workspaces.filter((x) => x.vehicleId !== id), chats: s.chats.filter((x) => x.vehicleId !== id || x.id === "global"), vinDecodes: s.vinDecodes.filter((x) => x.vehicleId !== id),
     diagSessions: s.diagSessions.filter((x) => x.vehicleId !== id), dtcs: s.dtcs.filter((x) => x.vehicleId !== id), checklist: s.checklist.filter((x) => x.vehicleId !== id),
     researchTemplates: s.researchTemplates.map((x) => (x.vehicleId === id ? { ...x, vehicleId: "" } : x)), beforeAfter: s.beforeAfter.filter((x) => x.vehicleId !== id),
     research: s.research.map((x) => (x.vehicleId === id ? { ...x, vehicleId: "", taskId: "" } : x)),
@@ -97,6 +101,11 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
     const next = { ...cur, ...patch, vehicleId };
     return { workspaces: s.workspaces.some((w) => w.vehicleId === vehicleId) ? s.workspaces.map((w) => (w.vehicleId === vehicleId ? next : w)) : [...s.workspaces, next] };
   }),
+  appendChat: (threadId, vehicleId, msg) => set((s) => ({ chats: s.chats.some((c) => c.id === threadId)
+    ? s.chats.map((c) => (c.id === threadId ? { ...c, messages: [...c.messages, msg] } : c)) : [...s.chats, { id: threadId, vehicleId, messages: [msg] }] })),
+  updateChatMessage: (threadId, msgId, patch) => set((s) => ({ chats: s.chats.map((c) => (c.id === threadId ? { ...c, messages: c.messages.map((m) => (m.id === msgId ? { ...m, ...patch } : m)) } : c)) })),
+  clearChat: (threadId) => set((s) => ({ chats: s.chats.filter((c) => c.id !== threadId) })),
+  addVinDecode: (r) => set((s) => ({ vinDecodes: s.vinDecodes.some((x) => x.id === r.id) ? s.vinDecodes.map((x) => (x.id === r.id ? r : x)) : [r, ...s.vinDecodes] })),
   deleteTool: (id) => set((s) => ({ tools: s.tools.filter((x) => x.id !== id) })),
   replaceAll: (d) => set({ ...normalize(d) }),
   resetDemo: () => set({ ...seedData() }),
@@ -104,7 +113,7 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   name: "importfux-data-v1",
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  version: 3,
+  version: 4,
   migrate: (persisted, version) => normalize(persisted, { ensureSeed: version < 2 }) as AppData & Actions,
   merge: (persisted, current) => (persisted && typeof persisted === "object" && Array.isArray((persisted as Partial<AppData>).vehicles) ? { ...current, ...normalize(persisted) } : current),
   partialize: (s): AppData => pick(s),
@@ -116,5 +125,5 @@ export function snapshot(): AppData { return pick(useApp.getState()); }
 function pick(s: AppData): AppData {
   return { vehicles: s.vehicles, tasks: s.tasks, codings: s.codings, parts: s.parts, costs: s.costs, docs: s.docs, history: s.history, knowledge: s.knowledge, templates: s.templates, settings: s.settings,
     matrix: s.matrix, inventory: s.inventory, beforeAfter: s.beforeAfter, research: s.research, tools: s.tools,
-    workspaces: s.workspaces, researchTemplates: s.researchTemplates, markets: s.markets, diagSessions: s.diagSessions, dtcs: s.dtcs, checklist: s.checklist };
+    workspaces: s.workspaces, researchTemplates: s.researchTemplates, markets: s.markets, diagSessions: s.diagSessions, dtcs: s.dtcs, checklist: s.checklist, chats: s.chats, vinDecodes: s.vinDecodes };
 }

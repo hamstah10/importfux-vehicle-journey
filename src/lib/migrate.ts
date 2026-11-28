@@ -13,6 +13,12 @@ const withId = (o: Obj) => typeof o["id"] === "string" && o["id"] !== "";
  * Never removes user records; only fills missing fields with neutral defaults.
  * With ensureSeed, initial vehicles missing by ID are added (with their tasks/matrix) once.
  */
+function normIntegration(v: unknown): AppData["settings"]["integration"] {
+  const o = (v && typeof v === "object" ? v : {}) as Obj;
+  return { backendBaseUrl: str(o["backendBaseUrl"]), aiEnabled: o["aiEnabled"] === true, vinEnabled: o["vinEnabled"] === true,
+    lastTestAt: str(o["lastTestAt"]), lastTestOk: typeof o["lastTestOk"] === "boolean" ? o["lastTestOk"] : null, lastTestMessage: str(o["lastTestMessage"]) };
+}
+
 export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): AppData {
   const r: Obj = raw && typeof raw === "object" ? (raw as Obj) : {};
   const seed = seedData();
@@ -39,6 +45,7 @@ export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): Ap
       categories: Array.isArray(s["categories"]) ? strArr(s["categories"]) : seed.settings.categories,
       countries: Array.isArray(s["countries"]) ? strArr(s["countries"]) : seed.settings.countries,
       defaultTargetCountry: str(s["defaultTargetCountry"], seed.settings.defaultTargetCountry),
+      integration: normIntegration(s["integration"]),
       marketRegions: Array.isArray(s["marketRegions"]) ? strArr(s["marketRegions"]) : seed.settings.marketRegions,
     },
     matrix: arr(r["matrix"]).filter(withId).map((m) => ({ ...(m as unknown as AppData["matrix"][number]), taskIds: strArr(m["taskIds"]) })),
@@ -55,6 +62,12 @@ export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): Ap
     markets: arr(r["markets"]).filter(withId) as unknown as AppData["markets"],
     diagSessions: arr(r["diagSessions"]).filter(withId) as unknown as AppData["diagSessions"],
     dtcs: arr(r["dtcs"]).filter(withId) as unknown as AppData["dtcs"],
+    chats: arr(r["chats"]).filter(withId).map((c) => ({ id: str(c["id"]), vehicleId: str(c["vehicleId"]), messages: arr(c["messages"]).filter(withId).map((m) => ({
+      ...(m as unknown as AppData["chats"][number]["messages"][number]), content: str(m["content"]), sources: arr(m["sources"]) as unknown as AppData["chats"][number]["messages"][number]["sources"],
+      missingInfo: strArr(m["missingInfo"]), contextKeys: strArr(m["contextKeys"]), drafts: arr(m["drafts"]) as unknown as AppData["chats"][number]["messages"][number]["drafts"],
+      uncertainty: str(m["uncertainty"]), template: str(m["template"]),
+    })) })),
+    vinDecodes: arr(r["vinDecodes"]).filter(withId) as unknown as AppData["vinDecodes"],
     checklist: arr(r["checklist"]).filter(withId) as unknown as AppData["checklist"],
     tools: (Array.isArray(r["tools"]) ? arr(r["tools"]).filter(withId) : seed.tools) as unknown as AppData["tools"],
   };
