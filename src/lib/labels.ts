@@ -1,4 +1,4 @@
-import type { CheckResult, InventoryKind, Need, Verification, CodingResult, OrderStatus, Priority, TaskStatus, VehicleStatus } from "./types";
+import type { CheckItemResult, DtcStatus, DiagPhase, Phase, CheckResult, InventoryKind, Need, Verification, CodingResult, OrderStatus, Priority, TaskStatus, VehicleStatus } from "./types";
 
 export const taskStatusLabel: Record<TaskStatus, string> = {
   zu_pruefen: "Zu prüfen", nicht_erforderlich: "Nicht erforderlich", offen: "Offen",
@@ -13,6 +13,12 @@ export const needLabel: Record<Need, string> = { ungeklaert: "Ungeklärt", erfor
 export const checkResultLabel: Record<CheckResult, string> = { offen: "Offen", bestanden: "Bestanden", nicht_bestanden: "Nicht bestanden" };
 export const verificationLabel: Record<Verification, string> = { unverifiziert: "Unverifiziert", teilweise: "Teilweise verifiziert", verifiziert: "Verifiziert", widerlegt: "Widerlegt" };
 export const inventoryKindLabel: Record<InventoryKind, string> = { infotainment: "Infotainment", steuergeraet: "Steuergerät", ausstattungscode: "Ausstattungscode", markt: "Markt / Länderversion", sonstiges: "Sonstiges" };
+
+export const phaseLabel: Record<Phase, string> = { bestand: "Bestandsaufnahme", vergleich: "Vergleich Ist/Soll", recherche: "Recherche", plan: "Arbeitsplan", durchfuehrung: "Durchführung", funktionspruefung: "Funktionsprüfung", abschluss: "Abschluss" };
+export const PHASES = Object.keys(phaseLabel) as Phase[];
+export const dtcStatusLabel: Record<DtcStatus, string> = { aktiv: "Aktiv", passiv: "Passiv / sporadisch", geloescht: "Gelöscht", unbekannt: "Unbekannt" };
+export const diagPhaseLabel: Record<DiagPhase, string> = { vorher: "Vorher", nachher: "Nachher" };
+export const checkItemLabel: Record<CheckItemResult, string> = { offen: "Offen", ok: "OK", nicht_ok: "Nicht OK", nicht_anwendbar: "Nicht anwendbar" };
 
 export const toOptions = <K extends string>(r: Record<K, string>) =>
   (Object.keys(r) as K[]).map((value) => ({ value, label: r[value] }));

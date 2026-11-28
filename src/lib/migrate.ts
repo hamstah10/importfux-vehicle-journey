@@ -39,11 +39,23 @@ export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): Ap
       categories: Array.isArray(s["categories"]) ? strArr(s["categories"]) : seed.settings.categories,
       countries: Array.isArray(s["countries"]) ? strArr(s["countries"]) : seed.settings.countries,
       defaultTargetCountry: str(s["defaultTargetCountry"], seed.settings.defaultTargetCountry),
+      marketRegions: Array.isArray(s["marketRegions"]) ? strArr(s["marketRegions"]) : seed.settings.marketRegions,
     },
     matrix: arr(r["matrix"]).filter(withId).map((m) => ({ ...(m as unknown as AppData["matrix"][number]), taskIds: strArr(m["taskIds"]) })),
     inventory: arr(r["inventory"]).filter(withId) as unknown as AppData["inventory"],
     beforeAfter: arr(r["beforeAfter"]).filter(withId) as unknown as AppData["beforeAfter"],
     research: arr(r["research"]).filter(withId) as unknown as AppData["research"],
+    workspaces: arr(r["workspaces"]).filter((w) => typeof w["vehicleId"] === "string").map((w) => ({
+      vehicleId: str(w["vehicleId"]), phase: (str(w["phase"], "bestand") as AppData["workspaces"][number]["phase"]),
+      checks: (w["checks"] && typeof w["checks"] === "object" ? w["checks"] : {}) as Record<string, boolean>,
+      notes: (w["notes"] && typeof w["notes"] === "object" ? w["notes"] : {}) as Record<string, string>,
+      planConfirmed: w["planConfirmed"] === true, planConfirmedAt: str(w["planConfirmedAt"]),
+    })),
+    researchTemplates: (Array.isArray(r["researchTemplates"]) ? arr(r["researchTemplates"]).filter(withId).map((t) => ({ ...t, approaches: arr(t["approaches"]) })) : seed.researchTemplates) as unknown as AppData["researchTemplates"],
+    markets: arr(r["markets"]).filter(withId) as unknown as AppData["markets"],
+    diagSessions: arr(r["diagSessions"]).filter(withId) as unknown as AppData["diagSessions"],
+    dtcs: arr(r["dtcs"]).filter(withId) as unknown as AppData["dtcs"],
+    checklist: arr(r["checklist"]).filter(withId) as unknown as AppData["checklist"],
     tools: (Array.isArray(r["tools"]) ? arr(r["tools"]).filter(withId) : seed.tools) as unknown as AppData["tools"],
   };
   if (opts.ensureSeed) {

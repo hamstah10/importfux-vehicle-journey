@@ -1,15 +1,16 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
+import type { CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
 import { normalize } from "./migrate";
 import { seedData } from "./seed";
 
+export const emptyWorkspace = (vehicleId: string): Workspace => ({ vehicleId, phase: "bestand", checks: {}, planConfirmed: false, planConfirmedAt: "", notes: {} });
 export const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 
-export type ListKey = "tasks" | "codings" | "parts" | "costs" | "docs" | "matrix" | "inventory" | "beforeAfter" | "research";
-type ItemOf = { tasks: Task; codings: Coding; parts: Part; costs: CostEntry; docs: DocMeta; matrix: MatrixItem; inventory: InventoryItem; beforeAfter: BeforeAfter; research: ResearchNote };
-const listLabel: Record<ListKey, string> = { tasks: "Aufgabe", codings: "Codierung", parts: "Ersatzteil", costs: "Kosten", docs: "Dokument", matrix: "Matrix-Position", inventory: "Bestandsposition", beforeAfter: "Vorher/Nachher", research: "Recherche-Notiz" };
+export type ListKey = "tasks" | "codings" | "parts" | "costs" | "docs" | "matrix" | "inventory" | "beforeAfter" | "research" | "diagSessions" | "dtcs" | "checklist";
+type ItemOf = { tasks: Task; codings: Coding; parts: Part; costs: CostEntry; docs: DocMeta; matrix: MatrixItem; inventory: InventoryItem; beforeAfter: BeforeAfter; research: ResearchNote; diagSessions: DiagSession; dtcs: Dtc; checklist: CheckItem };
+const listLabel: Record<ListKey, string> = { tasks: "Aufgabe", codings: "Codierung", parts: "Ersatzteil", costs: "Kosten", docs: "Dokument", matrix: "Matrix-Position", inventory: "Bestandsposition", beforeAfter: "Vorher/Nachher", research: "Recherche-Notiz", diagSessions: "Diagnoseprotokoll", dtcs: "Fehlercode", checklist: "Prüfpunkt" };
 
 interface Actions {
   hydrated: boolean;
@@ -25,6 +26,11 @@ interface Actions {
   applyTemplate: (templateId: string, vehicleId: string) => number;
   updateSettings: (s: Settings) => void;
   saveTool: (t: ToolEntry) => void;
+  saveMarket: (m: MarketEntry) => void;
+  deleteMarket: (id: string) => void;
+  saveResearchTemplate: (t: ResearchTemplate) => void;
+  deleteResearchTemplate: (id: string) => void;
+  updateWorkspace: (vehicleId: string, patch: Partial<Workspace>) => void;
   deleteTool: (id: string) => void;
   replaceAll: (d: AppData) => void;
   resetDemo: () => void;
@@ -45,7 +51,9 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
     codings: s.codings.filter((x) => x.vehicleId !== id), parts: s.parts.filter((x) => x.vehicleId !== id),
     costs: s.costs.filter((x) => x.vehicleId !== id), docs: s.docs.filter((x) => x.vehicleId !== id),
     history: s.history.filter((x) => x.vehicleId !== id), matrix: s.matrix.filter((x) => x.vehicleId !== id),
-    inventory: s.inventory.filter((x) => x.vehicleId !== id), beforeAfter: s.beforeAfter.filter((x) => x.vehicleId !== id),
+    inventory: s.inventory.filter((x) => x.vehicleId !== id), workspaces: s.workspaces.filter((x) => x.vehicleId !== id),
+    diagSessions: s.diagSessions.filter((x) => x.vehicleId !== id), dtcs: s.dtcs.filter((x) => x.vehicleId !== id), checklist: s.checklist.filter((x) => x.vehicleId !== id),
+    researchTemplates: s.researchTemplates.map((x) => (x.vehicleId === id ? { ...x, vehicleId: "" } : x)), beforeAfter: s.beforeAfter.filter((x) => x.vehicleId !== id),
     research: s.research.map((x) => (x.vehicleId === id ? { ...x, vehicleId: "", taskId: "" } : x)),
   })),
   upsert: (key, item, historyLabel) => {
@@ -80,6 +88,15 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   },
   updateSettings: (settings) => set({ settings }),
   saveTool: (t) => set((s) => ({ tools: s.tools.some((x) => x.id === t.id) ? s.tools.map((x) => (x.id === t.id ? t : x)) : [...s.tools, t] })),
+  saveMarket: (m) => set((s) => ({ markets: s.markets.some((x) => x.id === m.id) ? s.markets.map((x) => (x.id === m.id ? m : x)) : [...s.markets, m] })),
+  deleteMarket: (id) => set((s) => ({ markets: s.markets.filter((x) => x.id !== id) })),
+  saveResearchTemplate: (t) => set((s) => ({ researchTemplates: s.researchTemplates.some((x) => x.id === t.id) ? s.researchTemplates.map((x) => (x.id === t.id ? t : x)) : [...s.researchTemplates, t] })),
+  deleteResearchTemplate: (id) => set((s) => ({ researchTemplates: s.researchTemplates.filter((x) => x.id !== id) })),
+  updateWorkspace: (vehicleId, patch) => set((s) => {
+    const cur = s.workspaces.find((w) => w.vehicleId === vehicleId) ?? emptyWorkspace(vehicleId);
+    const next = { ...cur, ...patch, vehicleId };
+    return { workspaces: s.workspaces.some((w) => w.vehicleId === vehicleId) ? s.workspaces.map((w) => (w.vehicleId === vehicleId ? next : w)) : [...s.workspaces, next] };
+  }),
   deleteTool: (id) => set((s) => ({ tools: s.tools.filter((x) => x.id !== id) })),
   replaceAll: (d) => set({ ...normalize(d) }),
   resetDemo: () => set({ ...seedData() }),
@@ -87,8 +104,8 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   name: "importfux-data-v1",
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  version: 2,
-  migrate: (persisted) => normalize(persisted, { ensureSeed: true }) as AppData & Actions,
+  version: 3,
+  migrate: (persisted, version) => normalize(persisted, { ensureSeed: version < 2 }) as AppData & Actions,
   merge: (persisted, current) => (persisted && typeof persisted === "object" && Array.isArray((persisted as Partial<AppData>).vehicles) ? { ...current, ...normalize(persisted) } : current),
   partialize: (s): AppData => pick(s),
   onRehydrateStorage: () => () => useApp.setState({ hydrated: true }),
@@ -98,5 +115,6 @@ export function snapshot(): AppData { return pick(useApp.getState()); }
 
 function pick(s: AppData): AppData {
   return { vehicles: s.vehicles, tasks: s.tasks, codings: s.codings, parts: s.parts, costs: s.costs, docs: s.docs, history: s.history, knowledge: s.knowledge, templates: s.templates, settings: s.settings,
-    matrix: s.matrix, inventory: s.inventory, beforeAfter: s.beforeAfter, research: s.research, tools: s.tools };
+    matrix: s.matrix, inventory: s.inventory, beforeAfter: s.beforeAfter, research: s.research, tools: s.tools,
+    workspaces: s.workspaces, researchTemplates: s.researchTemplates, markets: s.markets, diagSessions: s.diagSessions, dtcs: s.dtcs, checklist: s.checklist };
 }

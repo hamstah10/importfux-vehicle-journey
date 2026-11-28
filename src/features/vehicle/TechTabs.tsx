@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Paperclip, ExternalLink, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { BookPlus, ListPlus, Paperclip, ExternalLink, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -118,6 +118,18 @@ export function ResearchTable({ vehicleId }: { vehicleId?: string }) {
   const blank: ResearchNote = { id: "", vehicleId: vehicleId ?? "", taskId: "", title: "", url: "", date: today(), verification: "unverifiziert", content: "" };
   const start = (r: ResearchNote | null) => { setEditing(r); setOpen(true); };
   const toForm = (r: ResearchNote) => ({ ...r, vehicleId: r.vehicleId || NONE, taskId: r.taskId || NONE });
+  const src = (r: ResearchNote) => [r.title, r.url, `Recherche vom ${date(r.date)} (verifiziert)`].filter(Boolean).join("\n");
+  const toTask = (r: ResearchNote) => {
+    const id = uid();
+    data.upsert("tasks", { id, vehicleId: r.vehicleId, title: r.title, category: data.settings.categories.at(-1) ?? "", status: "offen", priority: "mittel", notes: r.content, sources: src(r),
+      plannedHours: null, actualHours: null, cost: null, dependsOn: [], parentId: null, isFinalCheck: false, checkResult: "offen" }, r.title);
+    if (!r.taskId) data.upsert("research", { ...r, taskId: id }, r.title);
+    toast.success("Als Aufgabe übernommen");
+  };
+  const toKnowledge = (r: ResearchNote) => {
+    data.saveKnowledge({ id: uid(), title: r.title, category: data.settings.categories.at(-1) ?? "", content: r.content || r.title, sources: src(r), tags: vName(r.vehicleId), updatedAt: "" });
+    toast.success("In Wissensdatenbank übernommen");
+  };
   const safeUrl = (u: string) => /^https?:\/\//i.test(u);
   return (
     <div className="grid gap-3">
@@ -134,6 +146,10 @@ export function ResearchTable({ vehicleId }: { vehicleId?: string }) {
               <TableCell><VerificationBadge s={r.verification} /></TableCell>
               <TableCell className="hidden sm:table-cell text-xs">{date(r.date)}</TableCell>
               <TableCell><div className="flex justify-end gap-1">
+                {r.verification === "verifiziert" && <>
+                  <Button size="icon" variant="ghost" aria-label="Als Aufgabe übernehmen" title={r.vehicleId ? "Als Aufgabe übernehmen" : "Für Aufgabe zuerst Fahrzeug zuordnen"} disabled={!r.vehicleId} onClick={() => toTask(r)}><ListPlus className="size-4" /></Button>
+                  <Button size="icon" variant="ghost" aria-label="In Wissensdatenbank übernehmen" title="In Wissensdatenbank übernehmen" onClick={() => toKnowledge(r)}><BookPlus className="size-4" /></Button>
+                </>}
                 <Button size="icon" variant="ghost" aria-label="Bearbeiten" onClick={() => start(r)}><Pencil className="size-4" /></Button>
                 <ConfirmDelete onConfirm={() => data.remove("research", r.id)} trigger={<Button size="icon" variant="ghost" aria-label="Löschen"><Trash2 className="size-4" /></Button>} />
               </div></TableCell>

@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AufgabenRouteImport } from './routes/aufgaben'
 import { Route as EinstellungenRouteImport } from './routes/einstellungen'
+import { Route as MaerkteRouteImport } from './routes/maerkte'
 import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as VorlagenRouteImport } from './routes/vorlagen'
 import { Route as WerkzeugeRouteImport } from './routes/werkzeuge'
 import { Route as WissenRouteImport } from './routes/wissen'
 import { Route as FahrzeugeIndexRouteImport } from './routes/fahrzeuge/index'
 import { Route as FahrzeugeIdRouteImport } from './routes/fahrzeuge/$id'
+import { Route as FahrzeugeIdArbeitskarteRouteImport } from './routes/fahrzeuge/$id_.arbeitskarte'
 import { Route as FahrzeugeIdBerichtRouteImport } from './routes/fahrzeuge/$id_.bericht'
 
 const IndexRoute = IndexRouteImport.update({
@@ -33,6 +35,11 @@ const AufgabenRoute = AufgabenRouteImport.update({
 const EinstellungenRoute = EinstellungenRouteImport.update({
   id: '/einstellungen',
   path: '/einstellungen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaerkteRoute = MaerkteRouteImport.update({
+  id: '/maerkte',
+  path: '/maerkte',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RechercheRoute = RechercheRouteImport.update({
@@ -65,6 +72,11 @@ const FahrzeugeIdRoute = FahrzeugeIdRouteImport.update({
   path: '/fahrzeuge/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FahrzeugeIdArbeitskarteRoute = FahrzeugeIdArbeitskarteRouteImport.update({
+  id: '/fahrzeuge/$id_/arbeitskarte',
+  path: '/fahrzeuge/$id/arbeitskarte',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FahrzeugeIdBerichtRoute = FahrzeugeIdBerichtRouteImport.update({
   id: '/fahrzeuge/$id_/bericht',
   path: '/fahrzeuge/$id/bericht',
@@ -75,24 +87,28 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/maerkte': typeof MaerkteRoute
   '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
   '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge/': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id/arbeitskarte': typeof FahrzeugeIdArbeitskarteRoute
   '/fahrzeuge/$id/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/maerkte': typeof MaerkteRoute
   '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
   '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id/arbeitskarte': typeof FahrzeugeIdArbeitskarteRoute
   '/fahrzeuge/$id/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRoutesById {
@@ -100,12 +116,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/maerkte': typeof MaerkteRoute
   '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
   '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge/': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id_/arbeitskarte': typeof FahrzeugeIdArbeitskarteRoute
   '/fahrzeuge/$id_/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRouteTypes {
@@ -114,36 +132,42 @@ export interface FileRouteTypes {
     | '/'
     | '/aufgaben'
     | '/einstellungen'
+    | '/maerkte'
     | '/recherche'
     | '/vorlagen'
     | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge/'
+    | '/fahrzeuge/$id/arbeitskarte'
     | '/fahrzeuge/$id/bericht'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/aufgaben'
     | '/einstellungen'
+    | '/maerkte'
     | '/recherche'
     | '/vorlagen'
     | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge'
+    | '/fahrzeuge/$id/arbeitskarte'
     | '/fahrzeuge/$id/bericht'
   id:
     | '__root__'
     | '/'
     | '/aufgaben'
     | '/einstellungen'
+    | '/maerkte'
     | '/recherche'
     | '/vorlagen'
     | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge/'
+    | '/fahrzeuge/$id_/arbeitskarte'
     | '/fahrzeuge/$id_/bericht'
   fileRoutesById: FileRoutesById
 }
@@ -151,12 +175,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AufgabenRoute: typeof AufgabenRoute
   EinstellungenRoute: typeof EinstellungenRoute
+  MaerkteRoute: typeof MaerkteRoute
   RechercheRoute: typeof RechercheRoute
   VorlagenRoute: typeof VorlagenRoute
   WerkzeugeRoute: typeof WerkzeugeRoute
   WissenRoute: typeof WissenRoute
   FahrzeugeIdRoute: typeof FahrzeugeIdRoute
   FahrzeugeIndexRoute: typeof FahrzeugeIndexRoute
+  FahrzeugeIdArbeitskarteRoute: typeof FahrzeugeIdArbeitskarteRoute
   FahrzeugeIdBerichtRoute: typeof FahrzeugeIdBerichtRoute
 }
 
@@ -181,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/einstellungen'
       fullPath: '/einstellungen'
       preLoaderRoute: typeof EinstellungenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maerkte': {
+      id: '/maerkte'
+      path: '/maerkte'
+      fullPath: '/maerkte'
+      preLoaderRoute: typeof MaerkteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recherche': {
@@ -225,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FahrzeugeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fahrzeuge/$id_/arbeitskarte': {
+      id: '/fahrzeuge/$id_/arbeitskarte'
+      path: '/fahrzeuge/$id/arbeitskarte'
+      fullPath: '/fahrzeuge/$id/arbeitskarte'
+      preLoaderRoute: typeof FahrzeugeIdArbeitskarteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fahrzeuge/$id_/bericht': {
       id: '/fahrzeuge/$id_/bericht'
       path: '/fahrzeuge/$id/bericht'
@@ -239,12 +279,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AufgabenRoute: AufgabenRoute,
   EinstellungenRoute: EinstellungenRoute,
+  MaerkteRoute: MaerkteRoute,
   RechercheRoute: RechercheRoute,
   VorlagenRoute: VorlagenRoute,
   WerkzeugeRoute: WerkzeugeRoute,
   WissenRoute: WissenRoute,
   FahrzeugeIdRoute: FahrzeugeIdRoute,
   FahrzeugeIndexRoute: FahrzeugeIndexRoute,
+  FahrzeugeIdArbeitskarteRoute: FahrzeugeIdArbeitskarteRoute,
   FahrzeugeIdBerichtRoute: FahrzeugeIdBerichtRoute,
 }
 export const routeTree = rootRouteImport

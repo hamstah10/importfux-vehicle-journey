@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, FileText, Pencil, Trash2 } from "lucide-react";
+import { WorkspaceTab } from "@/features/vehicle/Workspace";
+import { ChecklistTab, DiagTab } from "@/features/vehicle/DiagTabs";
+import { ArrowLeft, ClipboardList, FileText, Pencil, Trash2 } from "lucide-react";
 import { BeforeAfterTab, InventoryTab, MatrixTab, ResearchTable } from "@/features/vehicle/TechTabs";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,7 @@ import { deleteDoc } from "@/lib/docs-db";
 import { toVehicle, vehicleFields } from "@/features/vehicle/vehicleForm";
 import { CodingsTab, CostsTab, DocsTab, HistoryTab, OverviewTab, PartsTab, TasksTab } from "@/features/vehicle/Tabs";
 
-const TABS = [["uebersicht", "Übersicht"], ["matrix", "Matrix"], ["bestand", "Bestand"], ["aufgaben", "Aufgaben"], ["codierungen", "Codierungen"], ["ersatzteile", "Ersatzteile"], ["dokumente", "Dokumente"], ["vorher-nachher", "Vorher/Nachher"], ["recherche", "Recherche"], ["kosten", "Kosten"], ["verlauf", "Verlauf"]] as const;
+const TABS = [["uebersicht", "Übersicht"], ["arbeitsbereich", "Arbeitsbereich"], ["matrix", "Matrix"], ["bestand", "Bestand"], ["aufgaben", "Aufgaben"], ["diagnose", "Diagnose"], ["funktionspruefung", "Funktionsprüfung"], ["codierungen", "Codierungen"], ["ersatzteile", "Ersatzteile"], ["dokumente", "Dokumente"], ["vorher-nachher", "Vorher/Nachher"], ["recherche", "Recherche"], ["kosten", "Kosten"], ["verlauf", "Verlauf"]] as const;
 
 export const Route = createFileRoute("/fahrzeuge/$id")({
   validateSearch: (s: Record<string, unknown>): { tab?: string } => (typeof s["tab"] === "string" ? { tab: s["tab"] } : {}),
@@ -42,6 +44,7 @@ function VehicleDetail() {
       <PageHeader title={`${v.brand} ${v.model}`} subtitle={[v.year, v.chassis, v.modelNote].filter(Boolean).join(" · ")}
         actions={<>
           <VehicleStatusBadge s={v.status} />
+          <Button asChild variant="outline"><Link to="/fahrzeuge/$id/arbeitskarte" params={{ id: v.id }}><ClipboardList className="size-4" />Arbeitskarte</Link></Button>
           <Button asChild variant="outline"><Link to="/fahrzeuge/$id/bericht" params={{ id: v.id }}><FileText className="size-4" />Abschlussbericht</Link></Button>
           <Button variant="outline" onClick={() => setEdit(true)}><Pencil className="size-4" />Bearbeiten</Button>
           <ConfirmDelete title="Fahrzeugakte löschen?" description="Alle Aufgaben, Codierungen, Teile, Dokumente und Kosten dieses Fahrzeugs werden entfernt."
@@ -51,6 +54,9 @@ function VehicleDetail() {
       <Tabs value={current} onValueChange={(t) => void navigate({ to: ".", search: { tab: t }, replace: true })}>
         <div className="overflow-x-auto pb-1"><TabsList>{TABS.map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}</TabsList></div>
         <TabsContent value="uebersicht"><OverviewTab v={v} /></TabsContent>
+        <TabsContent value="arbeitsbereich"><WorkspaceTab v={v} /></TabsContent>
+        <TabsContent value="diagnose"><DiagTab v={v} /></TabsContent>
+        <TabsContent value="funktionspruefung"><ChecklistTab v={v} /></TabsContent>
         <TabsContent value="matrix"><MatrixTab v={v} /></TabsContent>
         <TabsContent value="bestand"><InventoryTab v={v} /></TabsContent>
         <TabsContent value="vorher-nachher"><BeforeAfterTab v={v} /></TabsContent>

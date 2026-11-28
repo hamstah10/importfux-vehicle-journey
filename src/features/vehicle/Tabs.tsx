@@ -12,7 +12,7 @@ import { FormDialog, type Field, type Values } from "@/components/shared/FormDia
 import { ConfirmDelete } from "@/components/shared/ConfirmDelete";
 import { Empty } from "@/components/shared/PageHeader";
 import { CodingBadge, OrderBadge, PriorityBadge, TaskStatusBadge, VehicleStatusBadge } from "@/components/shared/StatusBadge";
-import { uid, useApp } from "@/lib/store";
+import { uid, useApp, type ListKey } from "@/lib/store";
 import { isBlocked, progress, vehicleCosts } from "@/lib/kpi";
 import { checkResultLabel, codingResultLabel, date, dateTime, eur, num, orderStatusLabel, priorityLabel, taskStatusLabel, toOptions } from "@/lib/labels";
 import { deleteDoc, getDoc, putDoc } from "@/lib/docs-db";
@@ -145,7 +145,7 @@ export function TasksTab({ v }: { v: Vehicle }) {
 
 /* ---------- Generic list tab ---------- */
 export function ListTab<T extends { id: string; vehicleId: string }>({ v, listKey, items, blank, fields, title, columns, labelOf, footer, toolbarExtra }: {
-  v: Vehicle; listKey: "codings" | "parts" | "costs" | "matrix" | "inventory" | "beforeAfter" | "research"; items: T[]; blank: Omit<T, "id" | "vehicleId">; fields: Field[]; title: string;
+  v: Vehicle; listKey: Exclude<ListKey, "tasks" | "docs" | "diagSessions">; items: T[]; blank: Omit<T, "id" | "vehicleId">; fields: Field[]; title: string;
   columns: { head: string; cell: (t: T) => React.ReactNode; className?: string }[]; labelOf: (t: T) => string; footer?: React.ReactNode; toolbarExtra?: React.ReactNode;
 }) {
   const data = useApp();

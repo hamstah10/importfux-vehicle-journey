@@ -1,4 +1,4 @@
-import type { AppData, MatrixItem, Task, ToolEntry, Vehicle } from "./types";
+import type { AppData, MatrixItem, ResearchTemplate, Task, ToolEntry, Vehicle } from "./types";
 
 export const SEED_CHECKS = ["Infotainment", "Navigation", "Radiofrequenzen", "Ländercodierung", "Beleuchtung", "Kombiinstrument", "Telematik", "Zulassung", "Abschlussdiagnose"];
 const T0 = "2026-01-01T00:00:00.000Z";
@@ -14,6 +14,20 @@ export function seedMatrix(vehicleId: string, systems: string[] = SEED_CHECKS, t
 }
 
 export const SEED_VEHICLE_IDS = ["v-bmw-760", "v-mb-s560", "v-mb-a35", "v-audi-q8"];
+
+export const SEED_REGIONS = ["USA", "Kanada", "Japan", "Korea", "GCC", "UK", "ECE"];
+const HINT = "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen.";
+const ap = (topic: string, searchTerms: string) => ({ topic, searchTerms, notes: HINT });
+export const SEED_RESEARCH_TEMPLATES: ResearchTemplate[] = [
+  { id: "rt-bmw-760", vehicleId: "v-bmw-760", name: "BMW 760i G70 2023 – Rechercheansätze", description: "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+    approaches: [ap("iDrive", "BMW G70 iDrive Ländervariante"), ap("MGU (Head Unit)", "BMW G70 MGU Region umstellen"), ap("BDC (Body Domain Controller)", "BMW G70 BDC Codierung Länderumstellung"), ap("ConnectedDrive / Telematik", "BMW G70 ConnectedDrive Import Europa")] },
+  { id: "rt-mb-s560", vehicleId: "v-mb-s560", name: "Mercedes S560 W222 2018 – Rechercheansätze", description: "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+    approaches: [ap("COMAND", "W222 COMAND Ländervariante umstellen"), ap("NTG (Infotainment-Generation)", "W222 NTG5.5 Region Europa"), ap("SAM (Signalerfassungsmodule)", "W222 SAM Codierung Beleuchtung ECE")] },
+  { id: "rt-mb-a35", vehicleId: "v-mb-a35", name: "Mercedes A35 AMG 2025 – Rechercheansätze", description: "Baureihe (W177/V177) ungeklärt. Keine bestätigte Ausstattung.",
+    approaches: [ap("MBUX", "A35 AMG MBUX Ländervariante"), ap("Telematik / eCall", "A35 AMG Telematik eCall Import Europa"), ap("Baureihe klären", "Mercedes A35 W177 V177 FIN Unterscheidung")] },
+  { id: "rt-audi-q8", vehicleId: "v-audi-q8", name: "Audi Q8 Prestige 2019 – Rechercheansätze", description: "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+    approaches: [ap("MMI", "Audi Q8 4M MMI Region umstellen"), ap("Virtual Cockpit", "Audi Q8 Virtual Cockpit Einheiten Länderversion"), ap("Bordnetz / Beleuchtung", "Audi Q8 4M Bordnetzsteuergerät Codierung ECE")] },
+];
 
 function v(id: string, brand: string, model: string, year: number, chassis: string, modelNote: string): Vehicle {
   return { id, brand, model, year, chassis, modelNote, vin: "", originCountry: "", targetCountry: "Deutschland",
@@ -40,8 +54,9 @@ export function seedData(): AppData {
     knowledge: [],
     matrix: vehicles.flatMap((veh) => seedMatrix(veh.id, SEED_CHECKS, (i) => `${veh.id}-t${i}`)),
     inventory: [], beforeAfter: [], research: [], tools: SEED_TOOLS,
+    workspaces: [], researchTemplates: SEED_RESEARCH_TEMPLATES, markets: [], diagSessions: [], dtcs: [], checklist: [],
     templates: [{ id: "tpl-standard", name: "Standard-Umrüstung Deutschland", description: "Prüfpositionen für die Umrüstung auf den deutschen Markt",
       tasks: SEED_CHECKS.map((c) => ({ title: `${c} prüfen`, category: c, priority: "mittel" as const, plannedHours: null, notes: "" })) }],
-    settings: { categories: [...SEED_CHECKS, "Sonstiges"], countries: ["Deutschland", "Österreich", "Schweiz", "USA", "Kanada", "Japan", "VAE", "Großbritannien"], defaultTargetCountry: "Deutschland" },
+    settings: { categories: [...SEED_CHECKS, "Sonstiges"], countries: ["Deutschland", "Österreich", "Schweiz", "USA", "Kanada", "Japan", "VAE", "Großbritannien"], defaultTargetCountry: "Deutschland", marketRegions: SEED_REGIONS },
   };
 }
