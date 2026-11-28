@@ -35,3 +35,9 @@
 - [x] Nginx-Vhost-Snippet ohne FPM-Angaben, SPA und /api getrennt
 - [x] Integrationsfehler behoben (Passwort mit %, /api-Quelltext, unnötiger Settings-PUT, Speicherstatus)
 - [ ] Ausführung auf dem echten VPS (wartet auf Nutzer)
+
+## Kundenverwaltung & Fahrzeugdatenanfragen
+- [x] Server: Kunden, Anfragen, Token-Links (nur Hash), öffentliche Erfassungs-API, Uploads, Versand über MAILER_DSN, Audit, Migration, Tests (Token-Isolation)
+- [x] Datenmodell Frontend: Kunden, Fahrzeug-Kundenzuordnung, E-Mail-Vorlage (Version 5)
+- [ ] Oberflächen: Seite Kunden, Seite Anfragen (Erstellen, Vorschau, Versand, Link, Prüfung/Übernahme), öffentliche Seite /erfassung/{token}
+- [ ] Nginx-Snippet /erfassung/ (kein Access-Log, noindex, no-referrer), Deployment-Doku MAILER_DSN, Frontend-Tests
