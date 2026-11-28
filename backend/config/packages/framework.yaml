@@ -1,0 +1,25 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    csrf_protection: true
+    # Nginx terminates TLS and proxies to PHP-FPM on the same host
+    trusted_proxies: '127.0.0.1,::1'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+    session:
+        name: IMPORTFUX_SID
+        handler_id: null
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: strict
+        cookie_lifetime: 0
+        gc_maxlifetime: 28800
+    php_errors:
+        log: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

@@ -1,0 +1,1549 @@
+{
+  "app": "ImportFUX",
+  "version": 1,
+  "exportedAt": "seed",
+  "data": {
+    "vehicles": [
+      {
+        "id": "v-bmw-760",
+        "brand": "BMW",
+        "model": "760 XI",
+        "year": 2023,
+        "chassis": "G70",
+        "modelNote": "Vermutlich 760i xDrive (G70) – unbestätigt",
+        "vin": "",
+        "originCountry": "",
+        "targetCountry": "Deutschland",
+        "status": "eingang",
+        "mileage": null,
+        "notes": "",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      },
+      {
+        "id": "v-mb-s560",
+        "brand": "Mercedes-Benz",
+        "model": "S-Klasse 560 AMG",
+        "year": 2018,
+        "chassis": "W222",
+        "modelNote": "Vermutlich W222 – unbestätigt",
+        "vin": "",
+        "originCountry": "",
+        "targetCountry": "Deutschland",
+        "status": "eingang",
+        "mileage": null,
+        "notes": "",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      },
+      {
+        "id": "v-mb-a35",
+        "brand": "Mercedes-Benz",
+        "model": "A-Klasse 35 AMG",
+        "year": 2025,
+        "chassis": "",
+        "modelNote": "W177 oder V177 – ungeklärt",
+        "vin": "",
+        "originCountry": "",
+        "targetCountry": "Deutschland",
+        "status": "eingang",
+        "mileage": null,
+        "notes": "",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      },
+      {
+        "id": "v-audi-q8",
+        "brand": "Audi",
+        "model": "Q8 Prestige",
+        "year": 2019,
+        "chassis": "4M",
+        "modelNote": "Plattform 4M",
+        "vin": "",
+        "originCountry": "",
+        "targetCountry": "Deutschland",
+        "status": "eingang",
+        "mileage": null,
+        "notes": "",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "v-bmw-760-t0",
+        "vehicleId": "v-bmw-760",
+        "title": "Infotainment prüfen",
+        "category": "Infotainment",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t1",
+        "vehicleId": "v-bmw-760",
+        "title": "Navigation prüfen",
+        "category": "Navigation",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t2",
+        "vehicleId": "v-bmw-760",
+        "title": "Radiofrequenzen prüfen",
+        "category": "Radiofrequenzen",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t3",
+        "vehicleId": "v-bmw-760",
+        "title": "Ländercodierung prüfen",
+        "category": "Ländercodierung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t4",
+        "vehicleId": "v-bmw-760",
+        "title": "Beleuchtung prüfen",
+        "category": "Beleuchtung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t5",
+        "vehicleId": "v-bmw-760",
+        "title": "Kombiinstrument prüfen",
+        "category": "Kombiinstrument",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t6",
+        "vehicleId": "v-bmw-760",
+        "title": "Telematik prüfen",
+        "category": "Telematik",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t7",
+        "vehicleId": "v-bmw-760",
+        "title": "Zulassung prüfen",
+        "category": "Zulassung",
+        "status": "zu_pruefen",
+        "priority": "hoch",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-bmw-760-t8",
+        "vehicleId": "v-bmw-760",
+        "title": "Abschlussdiagnose prüfen",
+        "category": "Abschlussdiagnose",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": true,
+        "checkResult": "offen",
+        "dependsOn": [
+          "v-bmw-760-t0",
+          "v-bmw-760-t1",
+          "v-bmw-760-t2",
+          "v-bmw-760-t3",
+          "v-bmw-760-t4",
+          "v-bmw-760-t5",
+          "v-bmw-760-t6",
+          "v-bmw-760-t7"
+        ]
+      },
+      {
+        "id": "v-mb-s560-t0",
+        "vehicleId": "v-mb-s560",
+        "title": "Infotainment prüfen",
+        "category": "Infotainment",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t1",
+        "vehicleId": "v-mb-s560",
+        "title": "Navigation prüfen",
+        "category": "Navigation",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t2",
+        "vehicleId": "v-mb-s560",
+        "title": "Radiofrequenzen prüfen",
+        "category": "Radiofrequenzen",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t3",
+        "vehicleId": "v-mb-s560",
+        "title": "Ländercodierung prüfen",
+        "category": "Ländercodierung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t4",
+        "vehicleId": "v-mb-s560",
+        "title": "Beleuchtung prüfen",
+        "category": "Beleuchtung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t5",
+        "vehicleId": "v-mb-s560",
+        "title": "Kombiinstrument prüfen",
+        "category": "Kombiinstrument",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t6",
+        "vehicleId": "v-mb-s560",
+        "title": "Telematik prüfen",
+        "category": "Telematik",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t7",
+        "vehicleId": "v-mb-s560",
+        "title": "Zulassung prüfen",
+        "category": "Zulassung",
+        "status": "zu_pruefen",
+        "priority": "hoch",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-s560-t8",
+        "vehicleId": "v-mb-s560",
+        "title": "Abschlussdiagnose prüfen",
+        "category": "Abschlussdiagnose",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": true,
+        "checkResult": "offen",
+        "dependsOn": [
+          "v-mb-s560-t0",
+          "v-mb-s560-t1",
+          "v-mb-s560-t2",
+          "v-mb-s560-t3",
+          "v-mb-s560-t4",
+          "v-mb-s560-t5",
+          "v-mb-s560-t6",
+          "v-mb-s560-t7"
+        ]
+      },
+      {
+        "id": "v-mb-a35-t0",
+        "vehicleId": "v-mb-a35",
+        "title": "Infotainment prüfen",
+        "category": "Infotainment",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t1",
+        "vehicleId": "v-mb-a35",
+        "title": "Navigation prüfen",
+        "category": "Navigation",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t2",
+        "vehicleId": "v-mb-a35",
+        "title": "Radiofrequenzen prüfen",
+        "category": "Radiofrequenzen",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t3",
+        "vehicleId": "v-mb-a35",
+        "title": "Ländercodierung prüfen",
+        "category": "Ländercodierung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t4",
+        "vehicleId": "v-mb-a35",
+        "title": "Beleuchtung prüfen",
+        "category": "Beleuchtung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t5",
+        "vehicleId": "v-mb-a35",
+        "title": "Kombiinstrument prüfen",
+        "category": "Kombiinstrument",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t6",
+        "vehicleId": "v-mb-a35",
+        "title": "Telematik prüfen",
+        "category": "Telematik",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t7",
+        "vehicleId": "v-mb-a35",
+        "title": "Zulassung prüfen",
+        "category": "Zulassung",
+        "status": "zu_pruefen",
+        "priority": "hoch",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-mb-a35-t8",
+        "vehicleId": "v-mb-a35",
+        "title": "Abschlussdiagnose prüfen",
+        "category": "Abschlussdiagnose",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": true,
+        "checkResult": "offen",
+        "dependsOn": [
+          "v-mb-a35-t0",
+          "v-mb-a35-t1",
+          "v-mb-a35-t2",
+          "v-mb-a35-t3",
+          "v-mb-a35-t4",
+          "v-mb-a35-t5",
+          "v-mb-a35-t6",
+          "v-mb-a35-t7"
+        ]
+      },
+      {
+        "id": "v-audi-q8-t0",
+        "vehicleId": "v-audi-q8",
+        "title": "Infotainment prüfen",
+        "category": "Infotainment",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t1",
+        "vehicleId": "v-audi-q8",
+        "title": "Navigation prüfen",
+        "category": "Navigation",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t2",
+        "vehicleId": "v-audi-q8",
+        "title": "Radiofrequenzen prüfen",
+        "category": "Radiofrequenzen",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t3",
+        "vehicleId": "v-audi-q8",
+        "title": "Ländercodierung prüfen",
+        "category": "Ländercodierung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t4",
+        "vehicleId": "v-audi-q8",
+        "title": "Beleuchtung prüfen",
+        "category": "Beleuchtung",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t5",
+        "vehicleId": "v-audi-q8",
+        "title": "Kombiinstrument prüfen",
+        "category": "Kombiinstrument",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t6",
+        "vehicleId": "v-audi-q8",
+        "title": "Telematik prüfen",
+        "category": "Telematik",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t7",
+        "vehicleId": "v-audi-q8",
+        "title": "Zulassung prüfen",
+        "category": "Zulassung",
+        "status": "zu_pruefen",
+        "priority": "hoch",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": false,
+        "checkResult": "offen",
+        "dependsOn": []
+      },
+      {
+        "id": "v-audi-q8-t8",
+        "vehicleId": "v-audi-q8",
+        "title": "Abschlussdiagnose prüfen",
+        "category": "Abschlussdiagnose",
+        "status": "zu_pruefen",
+        "priority": "mittel",
+        "notes": "",
+        "sources": "",
+        "plannedHours": null,
+        "actualHours": null,
+        "cost": null,
+        "parentId": null,
+        "isFinalCheck": true,
+        "checkResult": "offen",
+        "dependsOn": [
+          "v-audi-q8-t0",
+          "v-audi-q8-t1",
+          "v-audi-q8-t2",
+          "v-audi-q8-t3",
+          "v-audi-q8-t4",
+          "v-audi-q8-t5",
+          "v-audi-q8-t6",
+          "v-audi-q8-t7"
+        ]
+      }
+    ],
+    "codings": [],
+    "parts": [],
+    "costs": [],
+    "docs": [],
+    "history": [
+      {
+        "id": "v-bmw-760-h0",
+        "vehicleId": "v-bmw-760",
+        "at": "2026-01-01T00:00:00.000Z",
+        "text": "Fahrzeugakte angelegt (Startdaten)"
+      },
+      {
+        "id": "v-mb-s560-h0",
+        "vehicleId": "v-mb-s560",
+        "at": "2026-01-01T00:00:00.000Z",
+        "text": "Fahrzeugakte angelegt (Startdaten)"
+      },
+      {
+        "id": "v-mb-a35-h0",
+        "vehicleId": "v-mb-a35",
+        "at": "2026-01-01T00:00:00.000Z",
+        "text": "Fahrzeugakte angelegt (Startdaten)"
+      },
+      {
+        "id": "v-audi-q8-h0",
+        "vehicleId": "v-audi-q8",
+        "at": "2026-01-01T00:00:00.000Z",
+        "text": "Fahrzeugakte angelegt (Startdaten)"
+      }
+    ],
+    "knowledge": [],
+    "templates": [
+      {
+        "id": "tpl-standard",
+        "name": "Standard-Umrüstung Deutschland",
+        "description": "Prüfpositionen für die Umrüstung auf den deutschen Markt",
+        "tasks": [
+          {
+            "title": "Infotainment prüfen",
+            "category": "Infotainment",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Navigation prüfen",
+            "category": "Navigation",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Radiofrequenzen prüfen",
+            "category": "Radiofrequenzen",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Ländercodierung prüfen",
+            "category": "Ländercodierung",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Beleuchtung prüfen",
+            "category": "Beleuchtung",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Kombiinstrument prüfen",
+            "category": "Kombiinstrument",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Telematik prüfen",
+            "category": "Telematik",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Zulassung prüfen",
+            "category": "Zulassung",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          },
+          {
+            "title": "Abschlussdiagnose prüfen",
+            "category": "Abschlussdiagnose",
+            "priority": "mittel",
+            "plannedHours": null,
+            "notes": ""
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "categories": [
+        "Infotainment",
+        "Navigation",
+        "Radiofrequenzen",
+        "Ländercodierung",
+        "Beleuchtung",
+        "Kombiinstrument",
+        "Telematik",
+        "Zulassung",
+        "Abschlussdiagnose",
+        "Sonstiges"
+      ],
+      "countries": [
+        "Deutschland",
+        "Österreich",
+        "Schweiz",
+        "USA",
+        "Kanada",
+        "Japan",
+        "VAE",
+        "Großbritannien"
+      ],
+      "defaultTargetCountry": "Deutschland",
+      "integration": {
+        "backendBaseUrl": "",
+        "aiEnabled": false,
+        "vinEnabled": false,
+        "lastTestAt": "",
+        "lastTestOk": null,
+        "lastTestMessage": ""
+      },
+      "marketRegions": [
+        "USA",
+        "Kanada",
+        "Japan",
+        "Korea",
+        "GCC",
+        "UK",
+        "ECE"
+      ]
+    },
+    "matrix": [
+      {
+        "id": "v-bmw-760-m0",
+        "vehicleId": "v-bmw-760",
+        "system": "Infotainment",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t0"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m1",
+        "vehicleId": "v-bmw-760",
+        "system": "Navigation",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t1"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m2",
+        "vehicleId": "v-bmw-760",
+        "system": "Radiofrequenzen",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t2"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m3",
+        "vehicleId": "v-bmw-760",
+        "system": "Ländercodierung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t3"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m4",
+        "vehicleId": "v-bmw-760",
+        "system": "Beleuchtung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t4"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m5",
+        "vehicleId": "v-bmw-760",
+        "system": "Kombiinstrument",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t5"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m6",
+        "vehicleId": "v-bmw-760",
+        "system": "Telematik",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t6"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m7",
+        "vehicleId": "v-bmw-760",
+        "system": "Zulassung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t7"
+        ]
+      },
+      {
+        "id": "v-bmw-760-m8",
+        "vehicleId": "v-bmw-760",
+        "system": "Abschlussdiagnose",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-bmw-760-t8"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m0",
+        "vehicleId": "v-mb-s560",
+        "system": "Infotainment",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t0"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m1",
+        "vehicleId": "v-mb-s560",
+        "system": "Navigation",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t1"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m2",
+        "vehicleId": "v-mb-s560",
+        "system": "Radiofrequenzen",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t2"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m3",
+        "vehicleId": "v-mb-s560",
+        "system": "Ländercodierung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t3"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m4",
+        "vehicleId": "v-mb-s560",
+        "system": "Beleuchtung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t4"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m5",
+        "vehicleId": "v-mb-s560",
+        "system": "Kombiinstrument",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t5"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m6",
+        "vehicleId": "v-mb-s560",
+        "system": "Telematik",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t6"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m7",
+        "vehicleId": "v-mb-s560",
+        "system": "Zulassung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t7"
+        ]
+      },
+      {
+        "id": "v-mb-s560-m8",
+        "vehicleId": "v-mb-s560",
+        "system": "Abschlussdiagnose",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-s560-t8"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m0",
+        "vehicleId": "v-mb-a35",
+        "system": "Infotainment",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t0"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m1",
+        "vehicleId": "v-mb-a35",
+        "system": "Navigation",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t1"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m2",
+        "vehicleId": "v-mb-a35",
+        "system": "Radiofrequenzen",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t2"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m3",
+        "vehicleId": "v-mb-a35",
+        "system": "Ländercodierung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t3"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m4",
+        "vehicleId": "v-mb-a35",
+        "system": "Beleuchtung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t4"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m5",
+        "vehicleId": "v-mb-a35",
+        "system": "Kombiinstrument",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t5"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m6",
+        "vehicleId": "v-mb-a35",
+        "system": "Telematik",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t6"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m7",
+        "vehicleId": "v-mb-a35",
+        "system": "Zulassung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t7"
+        ]
+      },
+      {
+        "id": "v-mb-a35-m8",
+        "vehicleId": "v-mb-a35",
+        "system": "Abschlussdiagnose",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-mb-a35-t8"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m0",
+        "vehicleId": "v-audi-q8",
+        "system": "Infotainment",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t0"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m1",
+        "vehicleId": "v-audi-q8",
+        "system": "Navigation",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t1"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m2",
+        "vehicleId": "v-audi-q8",
+        "system": "Radiofrequenzen",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t2"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m3",
+        "vehicleId": "v-audi-q8",
+        "system": "Ländercodierung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t3"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m4",
+        "vehicleId": "v-audi-q8",
+        "system": "Beleuchtung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t4"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m5",
+        "vehicleId": "v-audi-q8",
+        "system": "Kombiinstrument",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t5"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m6",
+        "vehicleId": "v-audi-q8",
+        "system": "Telematik",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t6"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m7",
+        "vehicleId": "v-audi-q8",
+        "system": "Zulassung",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t7"
+        ]
+      },
+      {
+        "id": "v-audi-q8-m8",
+        "vehicleId": "v-audi-q8",
+        "system": "Abschlussdiagnose",
+        "current": "",
+        "target": "",
+        "need": "ungeklaert",
+        "status": "zu_pruefen",
+        "source": "",
+        "evidence": "",
+        "taskIds": [
+          "v-audi-q8-t8"
+        ]
+      }
+    ],
+    "inventory": [],
+    "beforeAfter": [],
+    "research": [],
+    "workspaces": [],
+    "researchTemplates": [
+      {
+        "id": "rt-bmw-760",
+        "vehicleId": "v-bmw-760",
+        "name": "BMW 760i G70 2023 – Rechercheansätze",
+        "description": "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+        "approaches": [
+          {
+            "topic": "iDrive",
+            "searchTerms": "BMW G70 iDrive Ländervariante",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "MGU (Head Unit)",
+            "searchTerms": "BMW G70 MGU Region umstellen",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "BDC (Body Domain Controller)",
+            "searchTerms": "BMW G70 BDC Codierung Länderumstellung",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "ConnectedDrive / Telematik",
+            "searchTerms": "BMW G70 ConnectedDrive Import Europa",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          }
+        ]
+      },
+      {
+        "id": "rt-mb-s560",
+        "vehicleId": "v-mb-s560",
+        "name": "Mercedes S560 W222 2018 – Rechercheansätze",
+        "description": "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+        "approaches": [
+          {
+            "topic": "COMAND",
+            "searchTerms": "W222 COMAND Ländervariante umstellen",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "NTG (Infotainment-Generation)",
+            "searchTerms": "W222 NTG5.5 Region Europa",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "SAM (Signalerfassungsmodule)",
+            "searchTerms": "W222 SAM Codierung Beleuchtung ECE",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          }
+        ]
+      },
+      {
+        "id": "rt-mb-a35",
+        "vehicleId": "v-mb-a35",
+        "name": "Mercedes A35 AMG 2025 – Rechercheansätze",
+        "description": "Baureihe (W177/V177) ungeklärt. Keine bestätigte Ausstattung.",
+        "approaches": [
+          {
+            "topic": "MBUX",
+            "searchTerms": "A35 AMG MBUX Ländervariante",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "Telematik / eCall",
+            "searchTerms": "A35 AMG Telematik eCall Import Europa",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "Baureihe klären",
+            "searchTerms": "Mercedes A35 W177 V177 FIN Unterscheidung",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          }
+        ]
+      },
+      {
+        "id": "rt-audi-q8",
+        "vehicleId": "v-audi-q8",
+        "name": "Audi Q8 Prestige 2019 – Rechercheansätze",
+        "description": "Mögliche Recherchethemen, keine bestätigte Ausstattung.",
+        "approaches": [
+          {
+            "topic": "MMI",
+            "searchTerms": "Audi Q8 4M MMI Region umstellen",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "Virtual Cockpit",
+            "searchTerms": "Audi Q8 Virtual Cockpit Einheiten Länderversion",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          },
+          {
+            "topic": "Bordnetz / Beleuchtung",
+            "searchTerms": "Audi Q8 4M Bordnetzsteuergerät Codierung ECE",
+            "notes": "Unbestätigter Rechercheansatz – Verbau und Handlungsbedarf erst am Fahrzeug prüfen."
+          }
+        ]
+      }
+    ],
+    "markets": [],
+    "diagSessions": [],
+    "dtcs": [],
+    "chats": [],
+    "vinDecodes": [],
+    "checklist": [],
+    "tools": [
+      {
+        "id": "tool-odis",
+        "name": "ODIS",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-xentry",
+        "name": "Xentry",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-dts-monaco",
+        "name": "DTS Monaco",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-e-sys",
+        "name": "E-Sys",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-ista",
+        "name": "ISTA",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-vcds",
+        "name": "VCDS",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      },
+      {
+        "id": "tool-scandoc",
+        "name": "ScanDoc",
+        "manufacturer": "",
+        "purpose": "",
+        "version": "",
+        "license": "",
+        "notes": "Beispiel-Eintrag – Kompatibilität und Einsatzbereich nicht verifiziert."
+      }
+    ]
+  },
+  "files": {}
+}

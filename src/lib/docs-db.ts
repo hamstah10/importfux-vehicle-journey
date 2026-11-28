@@ -1,3 +1,5 @@
+import { isApiMode } from "./mode";
+import { api } from "@/services/api";
 // IndexedDB storage for document blobs (browser only).
 const DB = "importfux-docs"; const STORE = "files";
 
@@ -12,9 +14,10 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
   const db = await open();
   return new Promise((res, rej) => { const r = fn(db.transaction(STORE, mode).objectStore(STORE)); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
-export const putDoc = (id: string, blob: Blob) => tx("readwrite", (s) => s.put(blob, id));
-export const getDoc = (id: string) => tx<Blob | undefined>("readonly", (s) => s.get(id));
-export const deleteDoc = (id: string) => tx("readwrite", (s) => s.delete(id));
+// Server mode: blobs go to the private document storage of the own backend (authorised download only).
+export const putDoc = async (id: string, blob: Blob): Promise<unknown> => (isApiMode() ? api.uploadDoc(id, blob) : tx("readwrite", (s) => s.put(blob, id)));
+export const getDoc = async (id: string): Promise<Blob | undefined> => (isApiMode() ? api.downloadDoc(id) : tx<Blob | undefined>("readonly", (s) => s.get(id)));
+export const deleteDoc = async (id: string): Promise<unknown> => (isApiMode() ? api.deleteDoc(id) : tx("readwrite", (s) => s.delete(id)));
 
 export async function blobToDataUrl(b: Blob): Promise<string> {
   return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });

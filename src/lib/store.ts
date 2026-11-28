@@ -3,6 +3,10 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { ChatMessage, VinDecodeRecord, CheckItem, DiagSession, Dtc, MarketEntry, ResearchTemplate, Workspace, AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
 import { normalize } from "./migrate";
 import { seedData } from "./seed";
+import { isApiMode } from "./mode";
+
+// In server mode nothing is written to localStorage – the server is the only persistence.
+const noStorage = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
 
 export const emptyWorkspace = (vehicleId: string): Workspace => ({ vehicleId, phase: "bestand", checks: {}, planConfirmed: false, planConfirmedAt: "", notes: {} });
 export const uid = () => crypto.randomUUID();
@@ -111,7 +115,7 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
   resetDemo: () => set({ ...seedData() }),
 }), {
   name: "importfux-data-v1",
-  storage: createJSONStorage(() => localStorage),
+  storage: createJSONStorage(() => (isApiMode() ? noStorage : localStorage)),
   skipHydration: true,
   version: 4,
   migrate: (persisted, version) => normalize(persisted, { ensureSeed: version < 2 }) as AppData & Actions,

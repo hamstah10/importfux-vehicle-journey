@@ -1,0 +1,30 @@
+security:
+    password_hashers:
+        App\Entity\User: 'auto'
+    providers:
+        app_user:
+            entity: { class: App\Entity\User, property: username }
+    firewalls:
+        main:
+            lazy: true
+            provider: app_user
+            json_login:
+                check_path: api_auth_login
+                username_path: username
+                password_path: password
+                success_handler: App\Security\JsonLoginSuccessHandler
+                failure_handler: App\Security\JsonLoginFailureHandler
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+            logout:
+                path: api_auth_logout
+            entry_point: App\Security\JsonEntryPoint
+    access_control:
+        - { path: '^/api/(health|auth/session|auth/login)$', roles: PUBLIC_ACCESS }
+        - { path: '^/api', roles: ROLE_ADMIN }
+
+when@test:
+    security:
+        password_hashers:
+            App\Entity\User: { algorithm: auto, cost: 4, time_cost: 3, memory_cost: 10 }

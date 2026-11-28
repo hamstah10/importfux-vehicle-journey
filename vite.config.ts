@@ -9,10 +9,14 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// IMPORTFUX_SELFHOST=1 builds a static SPA shell (served by Nginx, API via Symfony under /api).
+const selfhost = process.env["IMPORTFUX_SELFHOST"] === "1";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(selfhost ? { spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } } } : {}),
   },
 });

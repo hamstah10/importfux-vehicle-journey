@@ -1,0 +1,29 @@
+parameters:
+    app.document_storage_dir: '%env(resolve:DOCUMENT_STORAGE_DIR)%'
+    app.document_max_bytes: '%env(int:DOCUMENT_MAX_BYTES)%'
+    app.seed_file: '%kernel.project_dir%/resources/seed/initial.json'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $documentDir: '%app.document_storage_dir%'
+            int $documentMaxBytes: '%app.document_max_bytes%'
+            string $seedFile: '%app.seed_file%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Resource/ResourceRegistry.php'
+            - '../src/Resource/ValidationException.php'
+            - '../src/Provider/ProviderException.php'
+            - '../src/Provider/Ai/OpenAiCompatibleAiProvider.php'
+            - '../src/Provider/Vin/HttpJsonVinProvider.php'
+
+    App\Provider\Ai\AiProviderInterface:
+        factory: ['@App\Provider\ProviderFactory', 'ai']
+    App\Provider\Vin\VinProviderInterface:
+        factory: ['@App\Provider\ProviderFactory', 'vin']
