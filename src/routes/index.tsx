@@ -4,9 +4,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { TaskStatusBadge, VehicleStatusBadge } from "@/components/shared/StatusBadge";
+import { PriorityBadge, TaskStatusBadge, VehicleStatusBadge } from "@/components/shared/StatusBadge";
 import { useApp } from "@/lib/store";
-import { dashboardKpis, isTaskDone, progress, vehicleCosts } from "@/lib/kpi";
+import { dashboardKpis, isTaskDone, nextSteps, progress, vehicleCosts } from "@/lib/kpi";
 import { dateTime, eur, num } from "@/lib/labels";
 
 export const Route = createFileRoute("/")({
@@ -55,6 +55,24 @@ function Dashboard() {
         <Kpi icon={Lock} label="Codierung fehlgeschl." value={String(k.codingsFailed)} />
       </div>
 
+      <Card className="mt-6">
+        <CardHeader className="pb-2"><CardTitle className="text-base">Nächste Schritte je Fahrzeug</CardTitle></CardHeader>
+        <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {data.vehicles.map((v) => {
+            const steps = nextSteps(data.tasks.filter((t) => t.vehicleId === v.id), data.tasks);
+            return (
+              <div key={v.id} className="min-w-0 rounded-md border p-3">
+                <Link to="/fahrzeuge/$id" params={{ id: v.id }} search={{ tab: "aufgaben" }} className="block truncate text-sm font-medium hover:text-primary">{v.brand} {v.model}</Link>
+                <ol className="mt-2 grid gap-1.5">
+                  {steps.map((t, i) => <li key={t.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs"><span className="font-mono text-muted-foreground">{i + 1}.</span><span className="truncate">{t.title}</span><PriorityBadge s={t.priority} /></li>)}
+                  {steps.length === 0 && <li className="text-xs text-muted-foreground">Keine freien Aufgaben – alles erledigt oder blockiert.</li>}
+                </ol>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2"><CardTitle className="text-base">Fortschritt je Fahrzeug</CardTitle></CardHeader>
@@ -70,11 +88,11 @@ function Dashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="pb-2"><CardTitle className="text-base">Letzte Aktivität</CardTitle></CardHeader>
-          <CardContent className="grid gap-3">
+          <CardContent className="grid min-w-0 gap-3">
             {recent.map((h) => (
-              <div key={h.id} className="text-sm">
+              <div key={h.id} className="min-w-0 text-sm">
                 <p className="truncate">{h.text}</p>
                 <p className="text-xs text-muted-foreground">{vName(h.vehicleId)} · {dateTime(h.at)}</p>
               </div>

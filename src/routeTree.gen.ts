@@ -10,15 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AufgabenRouteImport } from './routes/aufgaben'
 import { Route as EinstellungenRouteImport } from './routes/einstellungen'
+import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as VorlagenRouteImport } from './routes/vorlagen'
+import { Route as WerkzeugeRouteImport } from './routes/werkzeuge'
 import { Route as WissenRouteImport } from './routes/wissen'
 import { Route as FahrzeugeIndexRouteImport } from './routes/fahrzeuge/index'
 import { Route as FahrzeugeIdRouteImport } from './routes/fahrzeuge/$id'
+import { Route as FahrzeugeIdBerichtRouteImport } from './routes/fahrzeuge/$id_.bericht'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AufgabenRoute = AufgabenRouteImport.update({
+  id: '/aufgaben',
+  path: '/aufgaben',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EinstellungenRoute = EinstellungenRouteImport.update({
@@ -26,9 +35,19 @@ const EinstellungenRoute = EinstellungenRouteImport.update({
   path: '/einstellungen',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RechercheRoute = RechercheRouteImport.update({
+  id: '/recherche',
+  path: '/recherche',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VorlagenRoute = VorlagenRouteImport.update({
   id: '/vorlagen',
   path: '/vorlagen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WerkzeugeRoute = WerkzeugeRouteImport.update({
+  id: '/werkzeuge',
+  path: '/werkzeuge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WissenRoute = WissenRouteImport.update({
@@ -46,66 +65,99 @@ const FahrzeugeIdRoute = FahrzeugeIdRouteImport.update({
   path: '/fahrzeuge/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FahrzeugeIdBerichtRoute = FahrzeugeIdBerichtRouteImport.update({
+  id: '/fahrzeuge/$id_/bericht',
+  path: '/fahrzeuge/$id/bericht',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
+  '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge/': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
+  '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aufgaben': typeof AufgabenRoute
   '/einstellungen': typeof EinstellungenRoute
+  '/recherche': typeof RechercheRoute
   '/vorlagen': typeof VorlagenRoute
+  '/werkzeuge': typeof WerkzeugeRoute
   '/wissen': typeof WissenRoute
   '/fahrzeuge/$id': typeof FahrzeugeIdRoute
   '/fahrzeuge/': typeof FahrzeugeIndexRoute
+  '/fahrzeuge/$id_/bericht': typeof FahrzeugeIdBerichtRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aufgaben'
     | '/einstellungen'
+    | '/recherche'
     | '/vorlagen'
+    | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge/'
+    | '/fahrzeuge/$id/bericht'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aufgaben'
     | '/einstellungen'
+    | '/recherche'
     | '/vorlagen'
+    | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge'
+    | '/fahrzeuge/$id/bericht'
   id:
     | '__root__'
     | '/'
+    | '/aufgaben'
     | '/einstellungen'
+    | '/recherche'
     | '/vorlagen'
+    | '/werkzeuge'
     | '/wissen'
     | '/fahrzeuge/$id'
     | '/fahrzeuge/'
+    | '/fahrzeuge/$id_/bericht'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AufgabenRoute: typeof AufgabenRoute
   EinstellungenRoute: typeof EinstellungenRoute
+  RechercheRoute: typeof RechercheRoute
   VorlagenRoute: typeof VorlagenRoute
+  WerkzeugeRoute: typeof WerkzeugeRoute
   WissenRoute: typeof WissenRoute
   FahrzeugeIdRoute: typeof FahrzeugeIdRoute
   FahrzeugeIndexRoute: typeof FahrzeugeIndexRoute
+  FahrzeugeIdBerichtRoute: typeof FahrzeugeIdBerichtRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aufgaben': {
+      id: '/aufgaben'
+      path: '/aufgaben'
+      fullPath: '/aufgaben'
+      preLoaderRoute: typeof AufgabenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/einstellungen': {
       id: '/einstellungen'
       path: '/einstellungen'
@@ -124,11 +183,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EinstellungenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recherche': {
+      id: '/recherche'
+      path: '/recherche'
+      fullPath: '/recherche'
+      preLoaderRoute: typeof RechercheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vorlagen': {
       id: '/vorlagen'
       path: '/vorlagen'
       fullPath: '/vorlagen'
       preLoaderRoute: typeof VorlagenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/werkzeuge': {
+      id: '/werkzeuge'
+      path: '/werkzeuge'
+      fullPath: '/werkzeuge'
+      preLoaderRoute: typeof WerkzeugeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wissen': {
@@ -152,16 +225,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FahrzeugeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fahrzeuge/$id_/bericht': {
+      id: '/fahrzeuge/$id_/bericht'
+      path: '/fahrzeuge/$id/bericht'
+      fullPath: '/fahrzeuge/$id/bericht'
+      preLoaderRoute: typeof FahrzeugeIdBerichtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AufgabenRoute: AufgabenRoute,
   EinstellungenRoute: EinstellungenRoute,
+  RechercheRoute: RechercheRoute,
   VorlagenRoute: VorlagenRoute,
+  WerkzeugeRoute: WerkzeugeRoute,
   WissenRoute: WissenRoute,
   FahrzeugeIdRoute: FahrzeugeIdRoute,
   FahrzeugeIndexRoute: FahrzeugeIndexRoute,
+  FahrzeugeIdBerichtRoute: FahrzeugeIdBerichtRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

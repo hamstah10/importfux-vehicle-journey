@@ -1,4 +1,4 @@
-import type { CodingResult, OrderStatus, Priority, TaskStatus, VehicleStatus } from "./types";
+import type { CheckResult, InventoryKind, Need, Verification, CodingResult, OrderStatus, Priority, TaskStatus, VehicleStatus } from "./types";
 
 export const taskStatusLabel: Record<TaskStatus, string> = {
   zu_pruefen: "Zu prüfen", nicht_erforderlich: "Nicht erforderlich", offen: "Offen",
@@ -8,6 +8,11 @@ export const priorityLabel: Record<Priority, string> = { niedrig: "Niedrig", mit
 export const vehicleStatusLabel: Record<VehicleStatus, string> = { eingang: "Eingang", in_arbeit: "In Arbeit", wartet: "Wartet", abgeschlossen: "Abgeschlossen" };
 export const codingResultLabel: Record<CodingResult, string> = { geplant: "Geplant", erfolgreich: "Erfolgreich", fehlgeschlagen: "Fehlgeschlagen", zurueckgesetzt: "Zurückgesetzt" };
 export const orderStatusLabel: Record<OrderStatus, string> = { angefragt: "Angefragt", bestellt: "Bestellt", geliefert: "Geliefert", verbaut: "Verbaut", storniert: "Storniert" };
+
+export const needLabel: Record<Need, string> = { ungeklaert: "Ungeklärt", erforderlich: "Erforderlich", optional: "Optional", nicht_erforderlich: "Nicht erforderlich" };
+export const checkResultLabel: Record<CheckResult, string> = { offen: "Offen", bestanden: "Bestanden", nicht_bestanden: "Nicht bestanden" };
+export const verificationLabel: Record<Verification, string> = { unverifiziert: "Unverifiziert", teilweise: "Teilweise verifiziert", verifiziert: "Verifiziert", widerlegt: "Widerlegt" };
+export const inventoryKindLabel: Record<InventoryKind, string> = { infotainment: "Infotainment", steuergeraet: "Steuergerät", ausstattungscode: "Ausstattungscode", markt: "Markt / Länderversion", sonstiges: "Sonstiges" };
 
 export const toOptions = <K extends string>(r: Record<K, string>) =>
   (Object.keys(r) as K[]).map((value) => ({ value, label: r[value] }));

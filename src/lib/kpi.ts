@@ -41,3 +41,12 @@ export function dashboardKpis(data: AppData) {
     codingsFailed: data.codings.filter((c) => c.result === "fehlgeschlagen").length,
   };
 }
+
+const PRIO_RANK = { kritisch: 0, hoch: 1, mittel: 2, niedrig: 3 } as const;
+
+/** Next actionable tasks: not done, not blocked, highest priority first, final checks last. */
+export function nextSteps(vehicleTasks: Task[], all: Task[], limit = 3): Task[] {
+  return vehicleTasks.filter((t) => !DONE.has(t.status) && !isBlocked(t, all))
+    .sort((a, b) => Number(a.isFinalCheck) - Number(b.isFinalCheck) || PRIO_RANK[a.priority] - PRIO_RANK[b.priority])
+    .slice(0, limit);
+}

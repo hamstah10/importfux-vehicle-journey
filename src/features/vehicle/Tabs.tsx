@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Download, FileText, LayoutTemplate, Lock, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -13,7 +14,7 @@ import { Empty } from "@/components/shared/PageHeader";
 import { CodingBadge, OrderBadge, PriorityBadge, TaskStatusBadge, VehicleStatusBadge } from "@/components/shared/StatusBadge";
 import { uid, useApp } from "@/lib/store";
 import { isBlocked, progress, vehicleCosts } from "@/lib/kpi";
-import { codingResultLabel, date, dateTime, eur, num, orderStatusLabel, priorityLabel, taskStatusLabel, toOptions } from "@/lib/labels";
+import { checkResultLabel, codingResultLabel, date, dateTime, eur, num, orderStatusLabel, priorityLabel, taskStatusLabel, toOptions } from "@/lib/labels";
 import { deleteDoc, getDoc, putDoc } from "@/lib/docs-db";
 import type { Coding, CostEntry, Part, Task, TaskStatus, Vehicle } from "@/lib/types";
 
@@ -79,7 +80,9 @@ export function TasksTab({ v }: { v: Vehicle }) {
   const [filter, setFilter] = useState("alle");
   const [q, setQ] = useState("");
   const [tpl, setTpl] = useState("");
-  const shown = tasks.filter((t) => (filter === "alle" || t.status === filter) && `${t.title} ${t.category} ${t.notes}`.toLowerCase().includes(q.toLowerCase()));
+  const matches = (t: Task) => (filter === "alle" || t.status === filter) && `${t.title} ${t.category} ${t.notes}`.toLowerCase().includes(q.toLowerCase());
+  const shown = tasks.filter((t) => !t.parentId || !tasks.some((p) => p.id === t.parentId))
+    .flatMap((p) => [p, ...tasks.filter((c) => c.parentId === p.id)]).filter(matches);
   const fields: Field[] = [
     { key: "title", label: "Titel", required: true, full: true },
     { key: "category", label: "Kategorie", type: "select", options: data.settings.categories.map((c) => ({ value: c, label: c })) },
@@ -88,9 +91,12 @@ export function TasksTab({ v }: { v: Vehicle }) {
     { key: "cost", label: "Kosten (€)", type: "number" },
     { key: "plannedHours", label: "Soll-Zeit (h)", type: "number" }, { key: "actualHours", label: "Ist-Zeit (h)", type: "number" },
     { key: "notes", label: "Notizen", type: "textarea" }, { key: "sources", label: "Quellen", type: "textarea", placeholder: "Links, Dokumente, Ansprechpartner …" },
+    { key: "parentId", label: "Übergeordnete Aufgabe", type: "select", options: [{ value: "__none", label: "– keine (Hauptaufgabe) –" }, ...tasks.filter((t) => t.id !== ed.editing?.id && !t.parentId).map((t) => ({ value: t.id, label: t.title }))] },
+    { key: "isFinalCheck", label: "Abschlussprüfung", type: "switch" },
+    { key: "checkResult", label: "Prüfergebnis", type: "select", options: toOptions(checkResultLabel) },
     { key: "dependsOn", label: "Abhängig von", type: "multi", options: tasks.filter((t) => t.id !== ed.editing?.id).map((t) => ({ value: t.id, label: t.title })) },
   ];
-  const blank: Task = { id: "", vehicleId: v.id, title: "", category: data.settings.categories[0] ?? "", status: "offen", priority: "mittel", notes: "", sources: "", plannedHours: null, actualHours: null, cost: null, dependsOn: [] };
+  const blank: Task = { id: "", vehicleId: v.id, title: "", category: data.settings.categories[0] ?? "", status: "offen", priority: "mittel", notes: "", sources: "", plannedHours: null, actualHours: null, cost: null, dependsOn: [], parentId: null, isFinalCheck: false, checkResult: "offen" };
   const setStatus = (t: Task, s: TaskStatus) => data.upsert("tasks", { ...t, status: s }, `${t.title} → ${taskStatusLabel[s]}`);
 
   return (
@@ -113,8 +119,8 @@ export function TasksTab({ v }: { v: Vehicle }) {
             const blocked = isBlocked(t, data.tasks);
             return (
               <TableRow key={t.id}>
-                <TableCell className="max-w-64"><p className="flex items-center gap-1.5 truncate font-medium">{blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label="Blockiert" />}{t.title}</p>
-                  <p className="truncate text-xs text-muted-foreground">{t.category}{t.dependsOn.length > 0 && ` · ${t.dependsOn.length} Abhängigkeit(en)`}{t.notes && ` · ${t.notes}`}</p></TableCell>
+                <TableCell className={`max-w-64 ${t.parentId ? "pl-8" : ""}`}><p className="flex items-center gap-1.5 truncate font-medium">{t.parentId && <span className="text-muted-foreground">↳</span>}{t.isFinalCheck && <Badge variant={t.checkResult === "bestanden" ? "success" : t.checkResult === "nicht_bestanden" ? "danger" : "info"}>Prüfung: {checkResultLabel[t.checkResult]}</Badge>}{blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label="Blockiert" />}{t.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">{t.category}{tasks.some((c) => c.parentId === t.id) && ` · ${tasks.filter((c) => c.parentId === t.id).length} Unteraufgabe(n)`}{t.dependsOn.length > 0 && ` · ${t.dependsOn.length} Abhängigkeit(en)`}{t.notes && ` · ${t.notes}`}</p></TableCell>
                 <TableCell className="hidden md:table-cell"><PriorityBadge s={t.priority} /></TableCell>
                 <TableCell>
                   <Select value={t.status} onValueChange={(s) => setStatus(t, s as TaskStatus)}>
@@ -131,22 +137,22 @@ export function TasksTab({ v }: { v: Vehicle }) {
         </Table></Card>
       )}
       <FormDialog open={ed.open} onOpenChange={ed.setOpen} title={ed.editing ? "Aufgabe bearbeiten" : "Neue Aufgabe"} fields={fields}
-        initial={{ ...(ed.editing ?? blank) }}
-        onSubmit={(vals: Values) => { const t = { ...(ed.editing ?? { ...blank, id: uid() }), ...(vals as Partial<Task>) }; data.upsert("tasks", t, t.title); toast.success("Aufgabe gespeichert"); }} />
+        initial={{ ...(ed.editing ?? blank), parentId: (ed.editing ?? blank).parentId ?? "__none" }}
+        onSubmit={(vals: Values) => { const t = { ...(ed.editing ?? { ...blank, id: uid() }), ...(vals as Partial<Task>) }; if ((t.parentId as string | null) === "__none") t.parentId = null; data.upsert("tasks", t, t.title); toast.success("Aufgabe gespeichert"); }} />
     </div>
   );
 }
 
 /* ---------- Generic list tab ---------- */
-function ListTab<T extends { id: string; vehicleId: string }>({ v, listKey, items, blank, fields, title, columns, labelOf, footer }: {
-  v: Vehicle; listKey: "codings" | "parts" | "costs"; items: T[]; blank: Omit<T, "id" | "vehicleId">; fields: Field[]; title: string;
-  columns: { head: string; cell: (t: T) => React.ReactNode; className?: string }[]; labelOf: (t: T) => string; footer?: React.ReactNode;
+export function ListTab<T extends { id: string; vehicleId: string }>({ v, listKey, items, blank, fields, title, columns, labelOf, footer, toolbarExtra }: {
+  v: Vehicle; listKey: "codings" | "parts" | "costs" | "matrix" | "inventory" | "beforeAfter" | "research"; items: T[]; blank: Omit<T, "id" | "vehicleId">; fields: Field[]; title: string;
+  columns: { head: string; cell: (t: T) => React.ReactNode; className?: string }[]; labelOf: (t: T) => string; footer?: React.ReactNode; toolbarExtra?: React.ReactNode;
 }) {
   const data = useApp();
   const ed = useEditor<T>();
   return (
     <div className="grid gap-3">
-      <div className="flex justify-end"><Button onClick={() => ed.start(null)}><Plus className="size-4" />{title} hinzufügen</Button></div>
+      <div className="flex flex-wrap justify-end gap-2"><Button onClick={() => ed.start(null)}><Plus className="size-4" />{title} hinzufügen</Button>{toolbarExtra}</div>
       {items.length === 0 ? <Empty action={<Button variant="outline" onClick={() => ed.start(null)}>Ersten Eintrag anlegen</Button>}>Noch keine Einträge.</Empty> : (
         <Card><Table>
           <TableHeader><TableRow>{columns.map((c) => <TableHead key={c.head} className={c.className}>{c.head}</TableHead>)}<TableHead /></TableRow></TableHeader>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isBlocked, progress, vehicleCosts } from "@/lib/kpi";
+import { nextSteps, isBlocked, progress, vehicleCosts } from "@/lib/kpi";
 import { seedData } from "@/lib/seed";
 import type { Task } from "@/lib/types";
 
-const t = (id: string, status: Task["status"], extra: Partial<Task> = {}): Task => ({ id, vehicleId: "v", title: id, category: "", status, priority: "mittel", notes: "", sources: "", plannedHours: null, actualHours: null, cost: null, dependsOn: [], ...extra });
+const t = (id: string, status: Task["status"], extra: Partial<Task> = {}): Task => ({ id, vehicleId: "v", title: id, category: "", status, priority: "mittel", notes: "", sources: "", plannedHours: null, actualHours: null, cost: null, dependsOn: [], parentId: null, isFinalCheck: false, checkResult: "offen", ...extra });
 
 describe("kpi", () => {
   it("counts erledigt and nicht erforderlich as done", () => {
@@ -19,6 +19,10 @@ describe("kpi", () => {
       parts: [{ id: "p", vehicleId: "v", name: "", oemNumber: "", supplier: "", orderStatus: "storniert", quantity: 2, unitCost: 50, notes: "" },
               { id: "q", vehicleId: "v", name: "", oemNumber: "", supplier: "", orderStatus: "bestellt", quantity: 2, unitCost: 25, notes: "" }] }, "v");
     expect(c.total).toBe(150);
+  });
+  it("next steps skip blocked and done tasks, highest priority first", () => {
+    const all = [t("a", "offen", { priority: "niedrig" }), t("b", "offen", { priority: "kritisch" }), t("c", "offen", { dependsOn: ["a"], priority: "kritisch" }), t("d", "erledigt")];
+    expect(nextSteps(all, all).map((x) => x.id)).toEqual(["b", "a"]);
   });
   it("seed has exactly four vehicles with empty VIN and origin, target Deutschland, 9 checks each", () => {
     const d = seedData();

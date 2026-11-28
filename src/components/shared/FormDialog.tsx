@@ -6,9 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 
 export type Field = {
-  key: string; label: string; type?: "text" | "textarea" | "number" | "select" | "multi" | "date";
+  key: string; label: string; type?: "text" | "textarea" | "number" | "select" | "multi" | "date" | "switch";
   options?: { value: string; label: string }[]; required?: boolean; full?: boolean; placeholder?: string;
 };
 export type Values = Record<string, unknown>;
@@ -58,6 +59,8 @@ export function FormDialog({ open, onOpenChange, title, fields, initial, onSubmi
                     <SelectTrigger id={id}><SelectValue placeholder="Auswählen" /></SelectTrigger>
                     <SelectContent>{f.options?.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
                   </Select>
+                ) : f.type === "switch" ? (
+                  <div className="flex h-9 items-center"><Switch id={id} checked={v === true} onCheckedChange={(c) => set(f.key, c)} /></div>
                 ) : f.type === "multi" ? (
                   <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
                     {f.options?.length ? f.options.map((o) => {

@@ -1,12 +1,15 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { BookOpen, Car, Gauge, LayoutTemplate, Settings } from "lucide-react";
+import { BookOpen, Car, Gauge, KanbanSquare, LayoutTemplate, NotebookPen, Settings, Wrench } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useApp } from "@/lib/store";
 
 const nav = [
   { title: "Dashboard", url: "/", icon: Gauge },
   { title: "Fahrzeuge", url: "/fahrzeuge", icon: Car },
+  { title: "Aufgaben", url: "/aufgaben", icon: KanbanSquare },
+  { title: "Recherche", url: "/recherche", icon: NotebookPen },
+  { title: "Werkzeuge", url: "/werkzeuge", icon: Wrench },
   { title: "Wissensdatenbank", url: "/wissen", icon: BookOpen },
   { title: "Vorlagen", url: "/vorlagen", icon: LayoutTemplate },
   { title: "Einstellungen", url: "/einstellungen", icon: Settings },
@@ -31,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
-        <Sidebar collapsible="icon">
+        <div className="print:hidden"><Sidebar collapsible="icon">
           <SidebarHeader><Logo /></SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
@@ -52,13 +55,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SidebarGroup>
           </SidebarContent>
           <SidebarFooter><p className="px-2 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">Lokal gespeichert · Single-User</p></SidebarFooter>
-        </Sidebar>
+        </Sidebar></div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur">
+          <header className="print:hidden sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur">
             <SidebarTrigger />
             <span className="text-sm text-muted-foreground">ImportFUX · Internationale Fahrzeugumrüstung</span>
           </header>
-          <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+          <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0">{children}</main>
         </div>
       </div>
     </SidebarProvider>

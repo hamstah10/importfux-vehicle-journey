@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 - All app data lives client-side in a persisted zustand store (`src/lib/store.ts`, localStorage) with `skipHydration`; pages render only after rehydration via the gate in `__root.tsx`. Why: single-user offline prototype, no backend yet.
+- Persisted store is versioned; `src/lib/migrate.ts` `normalize()` upgrades any stored or imported data (fills defaults, never drops records) and, only during version migration, re-adds missing initial seed vehicles by ID. Bump the persist version and extend `normalize()` for every schema change. Why: user data must survive upgrades and backup restores.
 - Document blobs live in IndexedDB (`src/lib/docs-db.ts`); only metadata is in the store. Backup export embeds blobs as data URLs. Why: localStorage size limits.
 - KPI/progress/cost math lives in pure functions in `src/lib/kpi.ts` with tests in `src/test/kpi.test.ts`. Why: dashboard values must be computed, not hardcoded.
 - Seed data uses deterministic IDs and leaves unknown facts (VIN, origin country, equipment, coding parameters) empty. Why: never fabricate vehicle data.

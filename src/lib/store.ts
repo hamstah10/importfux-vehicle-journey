@@ -1,14 +1,15 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { AppData, Coding, CostEntry, DocMeta, KnowledgeEntry, Part, Settings, Task, Template, Vehicle } from "./types";
+import type { AppData, BeforeAfter, Coding, CostEntry, DocMeta, InventoryItem, KnowledgeEntry, MatrixItem, Part, ResearchNote, Settings, Task, Template, ToolEntry, Vehicle } from "./types";
+import { normalize } from "./migrate";
 import { seedData } from "./seed";
 
 export const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 
-type ListKey = "tasks" | "codings" | "parts" | "costs" | "docs";
-type ItemOf = { tasks: Task; codings: Coding; parts: Part; costs: CostEntry; docs: DocMeta };
-const listLabel: Record<ListKey, string> = { tasks: "Aufgabe", codings: "Codierung", parts: "Ersatzteil", costs: "Kosten", docs: "Dokument" };
+export type ListKey = "tasks" | "codings" | "parts" | "costs" | "docs" | "matrix" | "inventory" | "beforeAfter" | "research";
+type ItemOf = { tasks: Task; codings: Coding; parts: Part; costs: CostEntry; docs: DocMeta; matrix: MatrixItem; inventory: InventoryItem; beforeAfter: BeforeAfter; research: ResearchNote };
+const listLabel: Record<ListKey, string> = { tasks: "Aufgabe", codings: "Codierung", parts: "Ersatzteil", costs: "Kosten", docs: "Dokument", matrix: "Matrix-Position", inventory: "Bestandsposition", beforeAfter: "Vorher/Nachher", research: "Recherche-Notiz" };
 
 interface Actions {
   hydrated: boolean;
@@ -23,6 +24,8 @@ interface Actions {
   deleteTemplate: (id: string) => void;
   applyTemplate: (templateId: string, vehicleId: string) => number;
   updateSettings: (s: Settings) => void;
+  saveTool: (t: ToolEntry) => void;
+  deleteTool: (id: string) => void;
   replaceAll: (d: AppData) => void;
   resetDemo: () => void;
 }
@@ -41,20 +44,26 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
     vehicles: s.vehicles.filter((v) => v.id !== id), tasks: s.tasks.filter((x) => x.vehicleId !== id),
     codings: s.codings.filter((x) => x.vehicleId !== id), parts: s.parts.filter((x) => x.vehicleId !== id),
     costs: s.costs.filter((x) => x.vehicleId !== id), docs: s.docs.filter((x) => x.vehicleId !== id),
-    history: s.history.filter((x) => x.vehicleId !== id),
+    history: s.history.filter((x) => x.vehicleId !== id), matrix: s.matrix.filter((x) => x.vehicleId !== id),
+    inventory: s.inventory.filter((x) => x.vehicleId !== id), beforeAfter: s.beforeAfter.filter((x) => x.vehicleId !== id),
+    research: s.research.map((x) => (x.vehicleId === id ? { ...x, vehicleId: "", taskId: "" } : x)),
   })),
   upsert: (key, item, historyLabel) => {
     const list = get()[key] as ItemOf[typeof key][];
     const exists = list.some((x) => x.id === item.id);
     set({ [key]: exists ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item] } as Partial<AppData>);
-    get().log(item.vehicleId, `${listLabel[key]} ${exists ? "bearbeitet" : "hinzugefügt"}: ${historyLabel ?? ""}`.trim());
+    if (item.vehicleId) get().log(item.vehicleId, `${listLabel[key]} ${exists ? "bearbeitet" : "hinzugefügt"}: ${historyLabel ?? ""}`.trim());
   },
   remove: (key, id) => {
     const list = get()[key] as { id: string; vehicleId: string }[];
     const item = list.find((x) => x.id === id);
     set({ [key]: list.filter((x) => x.id !== id) } as Partial<AppData>);
-    if (key === "tasks") set((s) => ({ tasks: s.tasks.map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => d !== id) })) }));
-    if (item) get().log(item.vehicleId, `${listLabel[key]} gelöscht`);
+    if (key === "tasks") set((s) => ({
+      tasks: s.tasks.map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => d !== id), parentId: t.parentId === id ? null : t.parentId })),
+      matrix: s.matrix.map((m) => ({ ...m, taskIds: m.taskIds.filter((x) => x !== id) })),
+      research: s.research.map((r) => (r.taskId === id ? { ...r, taskId: "" } : r)),
+    }));
+    if (item?.vehicleId) get().log(item.vehicleId, `${listLabel[key]} gelöscht`);
   },
   saveKnowledge: (k) => set((s) => ({ knowledge: s.knowledge.some((x) => x.id === k.id) ? s.knowledge.map((x) => (x.id === k.id ? { ...k, updatedAt: now() } : x)) : [{ ...k, updatedAt: now() }, ...s.knowledge] })),
   deleteKnowledge: (id) => set((s) => ({ knowledge: s.knowledge.filter((x) => x.id !== id) })),
@@ -64,18 +73,23 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
     const tpl = get().templates.find((t) => t.id === templateId);
     if (!tpl) return 0;
     const newTasks: Task[] = tpl.tasks.map((t) => ({ id: uid(), vehicleId, title: t.title, category: t.category, status: "zu_pruefen", priority: t.priority,
-      notes: t.notes, sources: "", plannedHours: t.plannedHours, actualHours: null, cost: null, dependsOn: [] }));
+      notes: t.notes, sources: "", plannedHours: t.plannedHours, actualHours: null, cost: null, dependsOn: [], parentId: null, isFinalCheck: false, checkResult: "offen" }));
     set((s) => ({ tasks: [...s.tasks, ...newTasks] }));
     get().log(vehicleId, `Vorlage „${tpl.name}" übernommen (${newTasks.length} Aufgaben)`);
     return newTasks.length;
   },
   updateSettings: (settings) => set({ settings }),
-  replaceAll: (d) => set({ ...d }),
+  saveTool: (t) => set((s) => ({ tools: s.tools.some((x) => x.id === t.id) ? s.tools.map((x) => (x.id === t.id ? t : x)) : [...s.tools, t] })),
+  deleteTool: (id) => set((s) => ({ tools: s.tools.filter((x) => x.id !== id) })),
+  replaceAll: (d) => set({ ...normalize(d) }),
   resetDemo: () => set({ ...seedData() }),
 }), {
   name: "importfux-data-v1",
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
+  version: 2,
+  migrate: (persisted) => normalize(persisted, { ensureSeed: true }) as AppData & Actions,
+  merge: (persisted, current) => (persisted && typeof persisted === "object" && Array.isArray((persisted as Partial<AppData>).vehicles) ? { ...current, ...normalize(persisted) } : current),
   partialize: (s): AppData => pick(s),
   onRehydrateStorage: () => () => useApp.setState({ hydrated: true }),
 }));
@@ -83,5 +97,6 @@ export const useApp = create<AppData & Actions>()(persist((set, get) => ({
 export function snapshot(): AppData { return pick(useApp.getState()); }
 
 function pick(s: AppData): AppData {
-  return { vehicles: s.vehicles, tasks: s.tasks, codings: s.codings, parts: s.parts, costs: s.costs, docs: s.docs, history: s.history, knowledge: s.knowledge, templates: s.templates, settings: s.settings };
+  return { vehicles: s.vehicles, tasks: s.tasks, codings: s.codings, parts: s.parts, costs: s.costs, docs: s.docs, history: s.history, knowledge: s.knowledge, templates: s.templates, settings: s.settings,
+    matrix: s.matrix, inventory: s.inventory, beforeAfter: s.beforeAfter, research: s.research, tools: s.tools };
 }

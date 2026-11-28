@@ -1,0 +1,64 @@
+import type { AppData, Task } from "./types";
+import { seedData, SEED_VEHICLE_IDS } from "./seed";
+
+type Obj = Record<string, unknown>;
+const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter((x): x is Obj => !!x && typeof x === "object") : []);
+const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
+const numOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const strArr = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+const withId = (o: Obj) => typeof o["id"] === "string" && o["id"] !== "";
+
+/**
+ * Brings any stored or imported data (old versions, partial backups) into the current shape.
+ * Never removes user records; only fills missing fields with neutral defaults.
+ * With ensureSeed, initial vehicles missing by ID are added (with their tasks/matrix) once.
+ */
+export function normalize(raw: unknown, opts: { ensureSeed?: boolean } = {}): AppData {
+  const r: Obj = raw && typeof raw === "object" ? (raw as Obj) : {};
+  const seed = seedData();
+  const tasks = arr(r["tasks"]).filter(withId).map((t): Task => ({
+    ...(t as unknown as Task),
+    title: str(t["title"], "Ohne Titel"), category: str(t["category"]), notes: str(t["notes"]), sources: str(t["sources"]),
+    status: (str(t["status"], "offen") as Task["status"]), priority: (str(t["priority"], "mittel") as Task["priority"]),
+    plannedHours: numOrNull(t["plannedHours"]), actualHours: numOrNull(t["actualHours"]), cost: numOrNull(t["cost"]),
+    dependsOn: strArr(t["dependsOn"]), parentId: typeof t["parentId"] === "string" ? t["parentId"] : null,
+    isFinalCheck: t["isFinalCheck"] === true, checkResult: (str(t["checkResult"], "offen") as Task["checkResult"]),
+  }));
+  const s = (r["settings"] && typeof r["settings"] === "object" ? r["settings"] : {}) as Obj;
+  const data: AppData = {
+    vehicles: arr(r["vehicles"]).filter(withId) as unknown as AppData["vehicles"],
+    tasks,
+    codings: arr(r["codings"]).filter(withId) as unknown as AppData["codings"],
+    parts: arr(r["parts"]).filter(withId) as unknown as AppData["parts"],
+    costs: arr(r["costs"]).filter(withId) as unknown as AppData["costs"],
+    docs: arr(r["docs"]).filter(withId) as unknown as AppData["docs"],
+    history: arr(r["history"]).filter(withId) as unknown as AppData["history"],
+    knowledge: arr(r["knowledge"]).filter(withId) as unknown as AppData["knowledge"],
+    templates: (Array.isArray(r["templates"]) ? arr(r["templates"]).filter(withId) : seed.templates) as unknown as AppData["templates"],
+    settings: {
+      categories: Array.isArray(s["categories"]) ? strArr(s["categories"]) : seed.settings.categories,
+      countries: Array.isArray(s["countries"]) ? strArr(s["countries"]) : seed.settings.countries,
+      defaultTargetCountry: str(s["defaultTargetCountry"], seed.settings.defaultTargetCountry),
+    },
+    matrix: arr(r["matrix"]).filter(withId).map((m) => ({ ...(m as unknown as AppData["matrix"][number]), taskIds: strArr(m["taskIds"]) })),
+    inventory: arr(r["inventory"]).filter(withId) as unknown as AppData["inventory"],
+    beforeAfter: arr(r["beforeAfter"]).filter(withId) as unknown as AppData["beforeAfter"],
+    research: arr(r["research"]).filter(withId) as unknown as AppData["research"],
+    tools: (Array.isArray(r["tools"]) ? arr(r["tools"]).filter(withId) : seed.tools) as unknown as AppData["tools"],
+  };
+  if (opts.ensureSeed) {
+    for (const id of SEED_VEHICLE_IDS) {
+      if (data.vehicles.some((v) => v.id === id)) {
+        if (!data.matrix.some((m) => m.vehicleId === id)) data.matrix.push(...seed.matrix.filter((m) => m.vehicleId === id && true).map((m) => ({ ...m, taskIds: m.taskIds.filter((t) => data.tasks.some((x) => x.id === t)) })));
+        continue;
+      }
+      const sv = seed.vehicles.find((v) => v.id === id);
+      if (!sv) continue;
+      data.vehicles.push(sv);
+      data.tasks.push(...seed.tasks.filter((t) => t.vehicleId === id && !data.tasks.some((x) => x.id === t.id)));
+      data.matrix.push(...seed.matrix.filter((m) => m.vehicleId === id));
+      data.history.push(...seed.history.filter((h) => h.vehicleId === id));
+    }
+  }
+  return data;
+}
