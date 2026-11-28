@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EinstellungenRouteImport } from './routes/einstellungen'
+import { Route as VorlagenRouteImport } from './routes/vorlagen'
+import { Route as WissenRouteImport } from './routes/wissen'
+import { Route as FahrzeugeIndexRouteImport } from './routes/fahrzeuge/index'
+import { Route as FahrzeugeIdRouteImport } from './routes/fahrzeuge/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EinstellungenRoute = EinstellungenRouteImport.update({
+  id: '/einstellungen',
+  path: '/einstellungen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VorlagenRoute = VorlagenRouteImport.update({
+  id: '/vorlagen',
+  path: '/vorlagen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WissenRoute = WissenRouteImport.update({
+  id: '/wissen',
+  path: '/wissen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FahrzeugeIndexRoute = FahrzeugeIndexRouteImport.update({
+  id: '/fahrzeuge/',
+  path: '/fahrzeuge/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FahrzeugeIdRoute = FahrzeugeIdRouteImport.update({
+  id: '/fahrzeuge/$id',
+  path: '/fahrzeuge/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/einstellungen': typeof EinstellungenRoute
+  '/vorlagen': typeof VorlagenRoute
+  '/wissen': typeof WissenRoute
+  '/fahrzeuge/$id': typeof FahrzeugeIdRoute
+  '/fahrzeuge/': typeof FahrzeugeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/einstellungen': typeof EinstellungenRoute
+  '/vorlagen': typeof VorlagenRoute
+  '/wissen': typeof WissenRoute
+  '/fahrzeuge/$id': typeof FahrzeugeIdRoute
+  '/fahrzeuge': typeof FahrzeugeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/einstellungen': typeof EinstellungenRoute
+  '/vorlagen': typeof VorlagenRoute
+  '/wissen': typeof WissenRoute
+  '/fahrzeuge/$id': typeof FahrzeugeIdRoute
+  '/fahrzeuge/': typeof FahrzeugeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/einstellungen'
+    | '/vorlagen'
+    | '/wissen'
+    | '/fahrzeuge/$id'
+    | '/fahrzeuge/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/einstellungen'
+    | '/vorlagen'
+    | '/wissen'
+    | '/fahrzeuge/$id'
+    | '/fahrzeuge'
+  id:
+    | '__root__'
+    | '/'
+    | '/einstellungen'
+    | '/vorlagen'
+    | '/wissen'
+    | '/fahrzeuge/$id'
+    | '/fahrzeuge/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EinstellungenRoute: typeof EinstellungenRoute
+  VorlagenRoute: typeof VorlagenRoute
+  WissenRoute: typeof WissenRoute
+  FahrzeugeIdRoute: typeof FahrzeugeIdRoute
+  FahrzeugeIndexRoute: typeof FahrzeugeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/einstellungen': {
+      id: '/einstellungen'
+      path: '/einstellungen'
+      fullPath: '/einstellungen'
+      preLoaderRoute: typeof EinstellungenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vorlagen': {
+      id: '/vorlagen'
+      path: '/vorlagen'
+      fullPath: '/vorlagen'
+      preLoaderRoute: typeof VorlagenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wissen': {
+      id: '/wissen'
+      path: '/wissen'
+      fullPath: '/wissen'
+      preLoaderRoute: typeof WissenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fahrzeuge/': {
+      id: '/fahrzeuge/'
+      path: '/fahrzeuge'
+      fullPath: '/fahrzeuge/'
+      preLoaderRoute: typeof FahrzeugeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fahrzeuge/$id': {
+      id: '/fahrzeuge/$id'
+      path: '/fahrzeuge/$id'
+      fullPath: '/fahrzeuge/$id'
+      preLoaderRoute: typeof FahrzeugeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EinstellungenRoute: EinstellungenRoute,
+  VorlagenRoute: VorlagenRoute,
+  WissenRoute: WissenRoute,
+  FahrzeugeIdRoute: FahrzeugeIdRoute,
+  FahrzeugeIndexRoute: FahrzeugeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

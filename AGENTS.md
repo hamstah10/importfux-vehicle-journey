@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All app data lives client-side in a persisted zustand store (`src/lib/store.ts`, localStorage) with `skipHydration`; pages render only after rehydration via the gate in `__root.tsx`. Why: single-user offline prototype, no backend yet.
+- Document blobs live in IndexedDB (`src/lib/docs-db.ts`); only metadata is in the store. Backup export embeds blobs as data URLs. Why: localStorage size limits.
+- KPI/progress/cost math lives in pure functions in `src/lib/kpi.ts` with tests in `src/test/kpi.test.ts`. Why: dashboard values must be computed, not hardcoded.
+- Seed data uses deterministic IDs and leaves unknown facts (VIN, origin country, equipment, coding parameters) empty. Why: never fabricate vehicle data.
